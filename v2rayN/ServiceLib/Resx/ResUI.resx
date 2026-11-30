@@ -2061,4 +2061,10 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="menuCoreWebsites" xml:space="preserve">
     <value>Core websites</value>
   </data>
+  <data name="TbNoServerSelected" xml:space="preserve">
+    <value>No server selected</value>
+  </data>
+  <data name="TbNoServerSelectedTip" xml:space="preserve">
+    <value>Add a server or pick one in the list first</value>
+  </data>
 </root>

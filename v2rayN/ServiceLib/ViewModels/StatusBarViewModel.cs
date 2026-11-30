@@ -93,8 +93,8 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     #region Connection indicator
 
-    // "Connected" means traffic is actually routed through the app: the system proxy
-    // (global or PAC) is set, or TUN mode is on. The core itself keeps running either way.
+    // "Connected" means traffic is actually routed through the app: there is an active server
+    // (so the core is running) and the system proxy (global or PAC) is set, or TUN mode is on.
     [Reactive]
     public partial bool BlConnected { get; set; }
 
@@ -106,6 +106,9 @@ public partial class StatusBarViewModel : MyReactiveObject
     public partial string ConnectionSummaryDisplay { get; set; }
 
     private string _runningServerName = string.Empty;
+
+    // False until the server list has been read once, so startup does not flash "no server".
+    private bool _blServersLoaded;
 
     #endregion Connection indicator
 
@@ -147,11 +150,7 @@ public partial class StatusBarViewModel : MyReactiveObject
                 x => x.BlSystemProxyPac,
                 x => x.EnableTun,
                 (sysProxySet, sysProxyPac, tun) => sysProxySet || sysProxyPac || tun)
-            .Subscribe(connected =>
-            {
-                BlConnected = connected;
-                ConnectionStateDisplay = connected ? ResUI.TbConnected : ResUI.TbDisconnected;
-            });
+            .Subscribe(_ => UpdateConnectionState());
 
         this.WhenAnyValue(x => x.SelectedRouting)
             .Subscribe(_ => UpdateConnectionSummary());
@@ -279,6 +278,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     {
         //display running server
         var running = await ConfigTextHandler.GetDefaultServer();
+        _blServersLoaded = true;
         if (running != null)
         {
             RunningServerDisplay = running.GetSummary();
@@ -291,21 +291,44 @@ public partial class StatusBarViewModel : MyReactiveObject
             RunningServerToolTipText = GetRunningServerToolTipText(RunningServerDisplay);
             _runningServerName = string.Empty;
         }
+        UpdateConnectionState();
         UpdateConnectionSummary();
+    }
+
+    private bool IsTrafficRouted => BlSystemProxySet || BlSystemProxyPac || EnableTun;
+
+    private void UpdateConnectionState()
+    {
+        // No active server means no running core: never report "connected" in that case.
+        var connected = _runningServerName.IsNotEmpty() && IsTrafficRouted;
+        BlConnected = connected;
+        ConnectionStateDisplay = connected ? ResUI.TbConnected : ResUI.TbDisconnected;
     }
 
     private void UpdateConnectionSummary()
     {
-        var parts = new List<string>();
-        if (_runningServerName.IsNotEmpty())
+        if (_runningServerName.IsNullOrEmpty())
         {
-            parts.Add(_runningServerName);
+            ConnectionSummaryDisplay = _blServersLoaded ? ResUI.TbNoServerSelected : string.Empty;
+            return;
         }
+
+        var parts = new List<string> { _runningServerName };
         if (SelectedRouting?.Remarks.IsNotEmpty() == true)
         {
-            parts.Add(SelectedRouting.Remarks);
+            parts.Add(GetRoutingDisplayName(SelectedRouting.Remarks));
         }
         ConnectionSummaryDisplay = string.Join(" · ", parts);
+    }
+
+    /// <summary>
+    /// Built-in routing presets are stored as "V4-&lt;name&gt;"; the version prefix is technical
+    /// and is not shown in the top bar.
+    /// </summary>
+    private static string GetRoutingDisplayName(string remarks)
+    {
+        var match = Regex.Match(remarks, @"^V\d+-(.+)$");
+        return match.Success ? match.Groups[1].Value : remarks;
     }
 
     /// <summary>
@@ -315,8 +338,15 @@ public partial class StatusBarViewModel : MyReactiveObject
     /// </summary>
     public async Task ToggleConnectionAsync()
     {
-        if (!BlConnected)
+        if (!IsTrafficRouted)
         {
+            // Without an active server the core is not running: pointing the system proxy
+            // at the local port would cut the user off from the network.
+            if (await ConfigTextHandler.GetDefaultServer() == null)
+            {
+                NoticeManager.Instance.Enqueue(ResUI.TbNoServerSelectedTip);
+                return;
+            }
             await SetListenerType(ESysProxyType.ForcedChange);
             return;
         }
@@ -389,10 +419,22 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
         _config.SystemProxyItem.SysProxyType = type;
         await ChangeSystemProxyAsync(type, true);
-        NoticeManager.Instance.SendMessageEx($"{ResUI.TipChangeSystemProxy} - {_config.SystemProxyItem.SysProxyType}");
+        NoticeManager.Instance.SendMessageEx($"{ResUI.TipChangeSystemProxy} - {GetSysProxyTypeDisplay(type)}");
 
         SystemProxySelected = (int)_config.SystemProxyItem.SysProxyType;
         await ConfigTextHandler.SaveConfig();
+    }
+
+    private static string GetSysProxyTypeDisplay(ESysProxyType type)
+    {
+        return type switch
+        {
+            ESysProxyType.ForcedClear => ResUI.menuSystemProxyClear,
+            ESysProxyType.ForcedChange => ResUI.menuSystemProxySet,
+            ESysProxyType.Unchanged => ResUI.menuSystemProxyNothing,
+            ESysProxyType.Pac => ResUI.menuSystemProxyPac,
+            _ => type.ToString(),
+        };
     }
 
     public async Task ChangeSystemProxyAsync(ESysProxyType type, bool blChange)
