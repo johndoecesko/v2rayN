@@ -4,6 +4,9 @@ on:
   pull_request:
     branches:
       - master
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +28,8 @@ jobs:
             project: v2rayN/v2rayN.Windows/v2rayN.Windows.csproj
           - name: v2rayN.Desktop (Avalonia)
             project: v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj
+          - name: v2rayN.WebAPI
+            project: v2rayN/v2rayN.WebAPI/v2rayN.WebAPI.csproj
     steps:
     - name: Checkout
       uses: actions/checkout@v7

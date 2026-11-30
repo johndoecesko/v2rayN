@@ -14,34 +14,15 @@ on:
         required: false
         default: ''
         type: string
+  # Fork: the full WebAPI matrix (macOS, Windows, Windows ARM, Linux, containers) runs only for
+  # pull requests that touch the WebAPI itself, and for releases. ServiceLib changes are covered
+  # by the light "PR build" (which also compiles the WebAPI project) and by "Code Test".
   pull_request:
     branches: [master]
     paths:
       - 'v2rayN/v2rayN.WebAPI/**'
-      - 'v2rayN/ServiceLib/**'
-      - 'v2rayN/ServiceLib.Tests/**'
-      - 'v2rayN/Directory.Build.*'
-      - 'v2rayN/Directory.Packages.props'
-      - 'v2rayN/v2rayN.slnx'
-      - 'global.json'
       - '.github/workflows/build-WebAPI.yml'
       - '.github/workflows/release-WebAPI.yml'
-      - '.github/workflows/build-all.yml'
-      - '.github/workflows/upload-sign.yml'
-  push:
-    branches: [master]
-    paths:
-      - 'v2rayN/v2rayN.WebAPI/**'
-      - 'v2rayN/ServiceLib/**'
-      - 'v2rayN/ServiceLib.Tests/**'
-      - 'v2rayN/Directory.Build.*'
-      - 'v2rayN/Directory.Packages.props'
-      - 'v2rayN/v2rayN.slnx'
-      - 'global.json'
-      - '.github/workflows/build-WebAPI.yml'
-      - '.github/workflows/release-WebAPI.yml'
-      - '.github/workflows/build-all.yml'
-      - '.github/workflows/upload-sign.yml'
 permissions:
   contents: read
 
