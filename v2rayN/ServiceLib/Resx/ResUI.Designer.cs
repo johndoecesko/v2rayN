@@ -5885,5 +5885,23 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("menuCoreWebsites", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 No server selected 的本地化字符串。
+        /// </summary>
+        public static string TbNoServerSelected {
+            get {
+                return ResourceManager.GetString("TbNoServerSelected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Add a server or pick one in the list first 的本地化字符串。
+        /// </summary>
+        public static string TbNoServerSelectedTip {
+            get {
+                return ResourceManager.GetString("TbNoServerSelectedTip", resourceCulture);
+            }
+        }
     }
 }

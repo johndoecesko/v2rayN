@@ -721,7 +721,7 @@
     <value>Включить мультиплексирование Mux</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>Настройки v2rayN</value>
+    <value>Настройки Tropa</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>Пароль авторизации</value>
@@ -1843,7 +1843,7 @@
     <value>Поставщик корневых сертификатов</value>
   </data>
   <data name="TbRootCertificateProviderTip" xml:space="preserve">
-    <value>Применяется только к загрузкам и сетевым запросам графического интерфейса v2rayN. Не влияет на проверку сертификатов ядром</value>
+    <value>Применяется только к загрузкам и сетевым запросам графического интерфейса Tropa. Не влияет на проверку сертификатов ядром</value>
   </data>
   <data name="TbProxyDialResolveStrategy" xml:space="preserve">
     <value>Стратегия разрешения DNS при подключении к прокси</value>
@@ -2060,5 +2060,11 @@
   </data>
   <data name="menuCoreWebsites" xml:space="preserve">
     <value>Сайты ядер</value>
+  </data>
+  <data name="TbNoServerSelected" xml:space="preserve">
+    <value>Сервер не выбран</value>
+  </data>
+  <data name="TbNoServerSelectedTip" xml:space="preserve">
+    <value>Сначала добавьте сервер или выберите его в списке</value>
   </data>
 </root>
