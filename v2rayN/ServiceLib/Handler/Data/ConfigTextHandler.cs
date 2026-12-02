@@ -150,13 +150,11 @@ public static class ConfigTextHandler
             config.UiItem.CurrentLanguage = Global.Languages.First();
         }
 
-        config.ConstItem ??= new ConstItem();
         if (isNewConfig)
         {
             // First run uses the Russia regional preset sources (offline-safe; see ForkMigrations)
             ForkMigrations.ApplyFirstRunDefaults(config);
         }
-
         config.SimpleDNSItem ??= ConfigDbHandler.InitBuiltinSimpleDNS();
         config.SimpleDNSItem.BlockAAAAQuery ??= false;
         config.SimpleDNSItem.FakeIPRange ??= Global.FakeIPRanges.FirstOrDefault();
@@ -389,4 +387,39 @@ public static class ConfigTextHandler
     }
 
     #endregion DefaultServer
+
+    #region Migrate
+
+    public static async Task MigrateConfigText()
+    {
+        if (Config?.ConstItem != null)
+        {
+            Config.GuiItem ??= new GUIItem();
+            Config.RoutingBasicItem ??= new RoutingBasicItem();
+
+            Config.GuiItem.SubConvertUrl ??= Config.ConstItem.SubConvertUrl;
+
+            Config.RoutingBasicItem.GeoSourceUrl ??= Config.ConstItem.GeoSourceUrl;
+            Config.RoutingBasicItem.SrsSourceUrl ??= Config.ConstItem.SrsSourceUrl;
+            Config.RoutingBasicItem.RouteRulesTemplateSourceUrl ??= Config.ConstItem.RouteRulesTemplateSourceUrl;
+            Config.RoutingBasicItem.ForkMigrationVersion = Math.Max(
+                Config.RoutingBasicItem.ForkMigrationVersion,
+                Config.ConstItem.ForkMigrationVersion);
+
+            Config?.ConstItem = null;
+
+            await SaveConfig();
+        }
+
+        if ((Config?.GuiItem?.AutoUpdateInterval ?? 0) != 0)
+        {
+            Config?.RoutingBasicItem?.AutoUpdateInterval = Config.GuiItem.AutoUpdateInterval;
+
+            Config.GuiItem.AutoUpdateInterval = 0;
+
+            await SaveConfig();
+        }
+    }
+
+    #endregion Migrate
 }

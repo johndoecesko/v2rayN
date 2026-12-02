@@ -76,6 +76,8 @@ For Russian-speaking users: recommended connection settings are in [`docs/ru-var
 | Linux | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | macOS | ✅ | - | ✅ | - | - | - |
 
+Linux x64, ARM64, and PPC64LE builds require **glibc 2.39 or later** for the bundled SQLite library.
+
 Minimum OS requirements: [Release files introduction](https://github.com/2dust/v2rayN/wiki/Release-files-introduction) / 最低系统要求：[发布文件介绍](https://github.com/2dust/v2rayN/wiki/Release-files-introduction)
 
 ---

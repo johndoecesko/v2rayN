@@ -105,6 +105,8 @@ public sealed class AppManager
         // Before InitBuiltinRouting runs (StatusBarViewModel / WebAPI startup); local only, no network.
         Task.Run(async () => await ConfigDbHandler.MigrateFork()).Wait();
 
+        Task.Run(async () => await ConfigTextHandler.MigrateConfigText()).Wait();
+
         return true;
     }
 

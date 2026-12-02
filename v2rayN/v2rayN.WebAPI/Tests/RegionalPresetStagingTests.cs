@@ -68,7 +68,7 @@ public class RegionalPresetStagingTests
         var coreGate = new SemaphoreSlim(1, 1);
         var mutationGate = new SemaphoreSlim(1, 1);
         var config = SniffingSettingsIntegrationTests.CreateConfig();
-        config.ConstItem.GeoSourceUrl = "original-geo-source";
+        config.RoutingBasicItem.GeoSourceUrl = "original-geo-source";
         SniffingSettingsIntegrationTests.BindAppManagerConfig(config);
         var runtime = new V2rayRuntime(null!, null!, null!, null!, null!);
         var dnsRows = new List<string> { "original dns" };
@@ -107,7 +107,7 @@ public class RegionalPresetStagingTests
         await capturedStage.SimpleDnsItem.RemoteDNS.Should().BeEqualTo(ConfigDbHandler.InitBuiltinSimpleDNS().RemoteDNS);
         await capturedStage.Routing.IsBuiltinFallback.Should().BeTrue();
         await capturedStage.Routing.Items.Count.Should().BeEqualTo(2);
-        await config.ConstItem.GeoSourceUrl.Should().BeEqualTo("original-geo-source");
+        await config.RoutingBasicItem.GeoSourceUrl.Should().BeEqualTo("original-geo-source");
         await dnsRows.SequenceEqual(new[] { "original dns" }).Should().BeTrue();
         await routingRows.SequenceEqual(new[] { "original routing" }).Should().BeTrue();
     }
@@ -596,9 +596,9 @@ public class RegionalPresetStagingTests
         ForkMigrations.ApplyFirstRunDefaults(config);
 
         // A fresh Desktop or WebAPI config starts with the Russia preset sources ...
-        await config.ConstItem.GeoSourceUrl.Should().BeEqualTo(staged.GeoSourceUrl);
-        await config.ConstItem.SrsSourceUrl.Should().BeEqualTo(staged.SrsSourceUrl);
-        await config.ConstItem.RouteRulesTemplateSourceUrl.Should().BeEqualTo(staged.RouteRulesTemplateSourceUrl);
+        await config.RoutingBasicItem.GeoSourceUrl.Should().BeEqualTo(staged.GeoSourceUrl);
+        await config.RoutingBasicItem.SrsSourceUrl.Should().BeEqualTo(staged.SrsSourceUrl);
+        await config.RoutingBasicItem.RouteRulesTemplateSourceUrl.Should().BeEqualTo(staged.RouteRulesTemplateSourceUrl);
         // ... and without network the routing falls back to the embedded RU preset as default.
         await staged.Routing.IsBuiltinFallback.Should().BeTrue();
         await staged.Routing.DefaultRemarks.Should().BeEqualTo("V4-Российские сайты напрямую");

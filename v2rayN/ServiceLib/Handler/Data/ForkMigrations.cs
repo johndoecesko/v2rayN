@@ -3,7 +3,7 @@ namespace ServiceLib.Handler.Data;
 /// <summary>
 /// First-run defaults and one-time, versioned migrations for settings this fork
 /// (targeting users in Russia) changes relative to upstream v2rayN.
-/// The applied step is persisted in <see cref="ConstItem.ForkMigrationVersion"/>, so each
+/// The applied step is persisted in <see cref="RoutingBasicItem.ForkMigrationVersion"/>, so each
 /// step runs once per config and later user changes (e.g. turning fragmentation off or
 /// deleting the RU routing preset) are never overridden.
 /// </summary>
@@ -40,15 +40,15 @@ public static class ForkMigrations
     /// </summary>
     public static void ApplyFirstRunDefaults(Config config)
     {
-        config.ConstItem ??= new ConstItem();
-        SetRegionalPresetSources(config.ConstItem, EPresetType.Russia);
+        config.RoutingBasicItem ??= new RoutingBasicItem();
+        SetRegionalPresetSources(config.RoutingBasicItem, EPresetType.Russia);
     }
 
     /// <summary>
     /// Sets the geo/rule-set/routing-template source URLs exactly as
     /// <see cref="ConfigDbHandler.ApplyRegionalPreset"/> does for the given preset.
     /// </summary>
-    public static void SetRegionalPresetSources(ConstItem constItem, EPresetType type)
+    public static void SetRegionalPresetSources(RoutingBasicItem routingBasicItem, EPresetType type)
     {
         var index = type switch
         {
@@ -56,9 +56,9 @@ public static class ForkMigrations
             EPresetType.Iran => 2,
             _ => 0,
         };
-        constItem.GeoSourceUrl = Global.GeoFilesSources[index];
-        constItem.SrsSourceUrl = Global.SingboxRulesetSources[index];
-        constItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[index];
+        routingBasicItem.GeoSourceUrl = Global.GeoFilesSources[index];
+        routingBasicItem.SrsSourceUrl = Global.SingboxRulesetSources[index];
+        routingBasicItem.RouteRulesTemplateSourceUrl = Global.RoutingRulesSources[index];
     }
 
     /// <summary>
@@ -79,10 +79,17 @@ public static class ForkMigrations
         Func<RoutingItem, Task> saveRoutingItem,
         Func<RoutingItem, Task> setDefaultRouting)
     {
-        config.ConstItem ??= new ConstItem();
-        var fromVersion = config.ConstItem.ForkMigrationVersion;
+        config.RoutingBasicItem ??= new RoutingBasicItem();
+        var fromVersion = Math.Max(
+            config.RoutingBasicItem.ForkMigrationVersion,
+            config.ConstItem?.ForkMigrationVersion ?? 0);
         if (fromVersion >= CurrentVersion)
         {
+            if (config.RoutingBasicItem.ForkMigrationVersion < fromVersion)
+            {
+                config.RoutingBasicItem.ForkMigrationVersion = fromVersion;
+                return true;
+            }
             return false;
         }
 
@@ -108,7 +115,7 @@ public static class ForkMigrations
             await CleanupBuiltinRoutingAsync(loadRoutingItems, addRuRoutingItem, removeRoutingItem, saveRoutingItem, setDefaultRouting);
         }
 
-        config.ConstItem.ForkMigrationVersion = CurrentVersion;
+        config.RoutingBasicItem.ForkMigrationVersion = CurrentVersion;
         return true;
     }
 

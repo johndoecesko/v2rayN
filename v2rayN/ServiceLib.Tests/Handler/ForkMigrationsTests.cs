@@ -11,25 +11,25 @@ public class ForkMigrationsTests
 
         ForkMigrations.ApplyFirstRunDefaults(config);
 
-        await config.ConstItem.Should().NotBeNull();
-        await config.ConstItem.GeoSourceUrl.Should().BeEqualTo(Global.GeoFilesSources[1]);
-        await config.ConstItem.SrsSourceUrl.Should().BeEqualTo(Global.SingboxRulesetSources[1]);
-        await config.ConstItem.RouteRulesTemplateSourceUrl.Should().BeEqualTo(Global.RoutingRulesSources[1]);
+        await config.RoutingBasicItem.Should().NotBeNull();
+        await config.RoutingBasicItem.GeoSourceUrl.Should().BeEqualTo(Global.GeoFilesSources[1]);
+        await config.RoutingBasicItem.SrsSourceUrl.Should().BeEqualTo(Global.SingboxRulesetSources[1]);
+        await config.RoutingBasicItem.RouteRulesTemplateSourceUrl.Should().BeEqualTo(Global.RoutingRulesSources[1]);
         // First run still goes through the one-time migration (it is idempotent for new configs).
-        await config.ConstItem.ForkMigrationVersion.Should().BeEqualTo(0);
+        await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(0);
     }
 
     [Test]
     public async Task SetRegionalPresetSources_DefaultClearsSources()
     {
-        var constItem = new ConstItem();
-        ForkMigrations.SetRegionalPresetSources(constItem, EPresetType.Russia);
+        var routingBasicItem = new RoutingBasicItem();
+        ForkMigrations.SetRegionalPresetSources(routingBasicItem, EPresetType.Russia);
 
-        ForkMigrations.SetRegionalPresetSources(constItem, EPresetType.Default);
+        ForkMigrations.SetRegionalPresetSources(routingBasicItem, EPresetType.Default);
 
-        await constItem.GeoSourceUrl.Should().BeEqualTo(string.Empty);
-        await constItem.SrsSourceUrl.Should().BeEqualTo(string.Empty);
-        await constItem.RouteRulesTemplateSourceUrl.Should().BeEqualTo(string.Empty);
+        await routingBasicItem.GeoSourceUrl.Should().BeEqualTo(string.Empty);
+        await routingBasicItem.SrsSourceUrl.Should().BeEqualTo(string.Empty);
+        await routingBasicItem.RouteRulesTemplateSourceUrl.Should().BeEqualTo(string.Empty);
     }
 
     [Test]
@@ -46,7 +46,7 @@ public class ForkMigrationsTests
         await config.CoreBasicItem.DefFingerprint.Should().BeEqualTo("chrome");
         await config.CoreBasicItem.DefUserAgent.Should().BeEqualTo("chrome");
         await config.CoreBasicItem.EnableFragment.Should().BeTrue();
-        await config.ConstItem.ForkMigrationVersion.Should().BeEqualTo(ForkMigrations.CurrentVersion);
+        await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(ForkMigrations.CurrentVersion);
         await store.AddedSorts.Should().HaveCount(1);
         await store.AddedSorts[0].Should().BeEqualTo(3);
         // Step 2 ran too: the active whitelist is gone and the RU preset added by step 1 is default.
@@ -88,7 +88,7 @@ public class ForkMigrationsTests
         var changed = await store.MigrateAsync(config);
 
         await changed.Should().BeTrue();
-        await config.ConstItem.ForkMigrationVersion.Should().BeEqualTo(ForkMigrations.CurrentVersion);
+        await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(ForkMigrations.CurrentVersion);
         await store.Items.Should().HaveCount(0);
         await store.AddedSorts.Should().HaveCount(0);
         await store.RemovedIds.Should().HaveCount(0);
@@ -109,9 +109,9 @@ public class ForkMigrationsTests
         await store.RemovedIds.Should().HaveCount(0);
         await store.SavedIds.Should().HaveCount(0);
         await store.ActiveRemarks().Should().BeEqualTo("my route");
-        await config.ConstItem.GeoSourceUrl.Should().BeNull();
-        await config.ConstItem.SrsSourceUrl.Should().BeNull();
-        await config.ConstItem.RouteRulesTemplateSourceUrl.Should().BeNull();
+        await config.RoutingBasicItem.GeoSourceUrl.Should().BeNull();
+        await config.RoutingBasicItem.SrsSourceUrl.Should().BeNull();
+        await config.RoutingBasicItem.RouteRulesTemplateSourceUrl.Should().BeNull();
     }
 
     [Test]
@@ -129,7 +129,7 @@ public class ForkMigrationsTests
         var changed = await store.MigrateAsync(config);
 
         await changed.Should().BeTrue();
-        await config.ConstItem.ForkMigrationVersion.Should().BeEqualTo(2);
+        await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(2);
         await store.RemovedIds.SequenceEqual(new[] { "white", "black" }).Should().BeTrue();
         await store.SavedIds.SequenceEqual(new[] { "global" }).Should().BeTrue();
         await store.DefaultedIds.Should().HaveCount(0);
@@ -218,13 +218,13 @@ public class ForkMigrationsTests
             DefUserAgent = userAgent!,
             EnableFragment = enableFragment,
         },
-        ConstItem = new ConstItem(),
+        RoutingBasicItem = new RoutingBasicItem(),
     };
 
     private static Config CreateMigratedConfig(int version) => new()
     {
         CoreBasicItem = new CoreBasicItem { DefFingerprint = "chrome", DefUserAgent = "chrome", EnableFragment = true },
-        ConstItem = new ConstItem { ForkMigrationVersion = version },
+        RoutingBasicItem = new RoutingBasicItem { ForkMigrationVersion = version },
     };
 
     /// <summary>
