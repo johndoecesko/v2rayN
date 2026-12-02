@@ -10,6 +10,7 @@
     Title="{x:Static resx:ResUI.menuSubSetting}"
     Width="700"
     Height="600"
+    x:DataType="vms:SubEditViewModel"
     Design.DataContext="{x:Static dd:DesignData.SubEdit}"
     ShowInTaskbar="False"
     WindowStartupLocation="CenterScreen"
@@ -55,6 +56,7 @@
                     Grid.Column="1"
                     Margin="{StaticResource Margin4}"
                     VerticalAlignment="Center"
+                    Text="{Binding SelectedSource.Remarks, Mode=TwoWay}"
                     TextWrapping="Wrap" />
 
                 <TextBlock
@@ -70,6 +72,7 @@
                     Margin="{StaticResource Margin4}"
                     VerticalAlignment="Center"
                     PlaceholderText="{x:Static resx:ResUI.SubUrlTips}"
+                    Text="{Binding SelectedSource.Url, Mode=TwoWay}"
                     TextWrapping="Wrap" />
                 <Button
                     Grid.Row="2"
@@ -101,6 +104,7 @@
                                     Classes="TextArea"
                                     MinLines="4"
                                     PlaceholderText="{x:Static resx:ResUI.SubUrlTips}"
+                                    Text="{Binding SelectedSource.MoreUrl, Mode=TwoWay}"
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </Flyout>
@@ -122,7 +126,8 @@
                         x:Name="togEnable"
                         Margin="{StaticResource Margin4}"
                         HorizontalAlignment="Center"
-                        DockPanel.Dock="Left" />
+                        DockPanel.Dock="Left"
+                        IsChecked="{Binding SelectedSource.Enabled, Mode=TwoWay}" />
 
                     <TextBox
                         x:Name="txtAutoUpdateInterval"
@@ -130,7 +135,8 @@
                         Margin="{StaticResource Margin4}"
                         VerticalAlignment="Center"
                         DockPanel.Dock="Right"
-                        PlaceholderText="{x:Static resx:ResUI.SubUrlTips}" />
+                        PlaceholderText="{x:Static resx:ResUI.SubUrlTips}"
+                        Text="{Binding SelectedSource.AutoUpdateInterval, Mode=TwoWay}" />
 
                     <TextBlock
                         Margin="{StaticResource Margin4}"
@@ -152,7 +158,8 @@
                     Grid.Column="1"
                     Margin="{StaticResource Margin4}"
                     VerticalAlignment="Center"
-                    PlaceholderText="{x:Static resx:ResUI.SubUrlTips}" />
+                    PlaceholderText="{x:Static resx:ResUI.SubUrlTips}"
+                    Text="{Binding SelectedSource.Filter, Mode=TwoWay}" />
 
                 <TextBlock
                     Grid.Row="6"
@@ -166,6 +173,7 @@
                     Grid.Column="1"
                     Width="200"
                     Margin="{StaticResource Margin4}"
+                    SelectedValue="{Binding SelectedSource.ConvertTarget, Mode=TwoWay}"
                     ToolTip.Tip="{x:Static resx:ResUI.LvConvertTargetTip}" />
 
                 <TextBlock
@@ -181,6 +189,7 @@
                     Margin="{StaticResource Margin4}"
                     VerticalAlignment="Center"
                     PlaceholderText="{x:Static resx:ResUI.SubUrlTips}"
+                    Text="{Binding SelectedSource.UserAgent, Mode=TwoWay}"
                     TextWrapping="Wrap" />
 
                 <TextBlock
@@ -196,7 +205,8 @@
                     Margin="{StaticResource Margin4}"
                     VerticalAlignment="Center"
                     IsEditable="True"
-                    PlaceholderText="{x:Static resx:ResUI.SubUrlTips}" />
+                    PlaceholderText="{x:Static resx:ResUI.SubUrlTips}"
+                    Text="{Binding SelectedSource.PreResolver, Mode=TwoWay}" />
 
                 <TextBlock
                     Grid.Row="9"
@@ -213,6 +223,7 @@
                         MaxLines="8"
                         MinLines="4"
                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                        Text="{Binding SelectedSource.RequestHeaders, Mode=TwoWay}"
                         TextWrapping="Wrap" />
                     <TextBlock
                         Margin="{StaticResource Margin4}"
@@ -290,6 +301,7 @@
                     Margin="{StaticResource Margin4}"
                     HorizontalAlignment="Left"
                     PlaceholderText="{x:Static resx:ResUI.TipPreSocksPort}"
+                    Text="{Binding SelectedSource.PreSocksPort, Mode=TwoWay}"
                     ToolTip.Tip="{x:Static resx:ResUI.TipPreSocksPort}" />
 
                 <TextBlock
@@ -304,6 +316,7 @@
                     Grid.Column="1"
                     Margin="{StaticResource Margin4}"
                     VerticalAlignment="Center"
+                    Text="{Binding SelectedSource.Memo, Mode=TwoWay}"
                     TextWrapping="Wrap" />
             </Grid>
         </ScrollViewer>

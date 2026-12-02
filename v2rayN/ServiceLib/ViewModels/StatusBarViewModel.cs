@@ -14,6 +14,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     public EventChannel<RxVoid> ReloadRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaScanRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaClipboardRequested { get; } = new();
+    public EventChannel<ServerSpeedItem> SpeedSampleReceived { get; } = new();
 
     #region ObservableCollection
 
@@ -32,6 +33,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> NotifyLeftClickCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> ShowWindowCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> HideWindowCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> TestAvailabilityCmd { get; }
 
     #region System Proxy
 
@@ -84,6 +86,39 @@ public partial class StatusBarViewModel : MyReactiveObject
     public partial string SpeedDirectDisplay { get; set; }
 
     [Reactive]
+    public partial long ProxyUpBps { get; set; }
+
+    [Reactive]
+    public partial long ProxyDownBps { get; set; }
+
+    [Reactive]
+    public partial long DirectUpBps { get; set; }
+
+    [Reactive]
+    public partial long DirectDownBps { get; set; }
+
+    [Reactive]
+    public partial string ProxyUpDisplay { get; set; }
+
+    [Reactive]
+    public partial string ProxyDownDisplay { get; set; }
+
+    [Reactive]
+    public partial string DirectUpDisplay { get; set; }
+
+    [Reactive]
+    public partial string DirectDownDisplay { get; set; }
+
+    [Reactive]
+    public partial string ActiveServerName { get; set; }
+
+    [Reactive]
+    public partial string ActiveRoutingName { get; set; }
+
+    [Reactive]
+    public partial bool HasActiveServer { get; set; }
+
+    [Reactive]
     public partial bool EnableTun { get; set; }
 
     [Reactive]
@@ -112,7 +147,11 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     #endregion Connection indicator
 
-    public StatusBarViewModel()
+    public StatusBarViewModel() : this(runInit: true)
+    {
+    }
+
+    internal StatusBarViewModel(bool runInit)
     {
         _config = ConfigTextHandler.Config;
         SelectedRouting = new();
@@ -121,6 +160,13 @@ public partial class StatusBarViewModel : MyReactiveObject
         BlIsNonWindows = Utils.IsNonWindows();
         ConnectionStateDisplay = ResUI.TbDisconnected;
         ConnectionSummaryDisplay = string.Empty;
+        ActiveServerName = string.Empty;
+        ActiveRoutingName = string.Empty;
+        HasActiveServer = false;
+        ProxyUpDisplay = $"{Utils.HumanFy(0)}/s";
+        ProxyDownDisplay = $"{Utils.HumanFy(0)}/s";
+        DirectUpDisplay = $"{Utils.HumanFy(0)}/s";
+        DirectDownDisplay = $"{Utils.HumanFy(0)}/s";
 
         if (_config.TunModeItem.EnableTun && AllowEnableTun())
         {
@@ -192,6 +238,10 @@ public partial class StatusBarViewModel : MyReactiveObject
         {
             await UpdateSubscriptionProcess(true);
         });
+        TestAvailabilityCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            await TestServerAvailability();
+        });
 
         //System proxy
         SystemProxyClearCmd = ReactiveCommand.CreateFromTask(async () =>
@@ -227,7 +277,10 @@ public partial class StatusBarViewModel : MyReactiveObject
 
         #endregion AppEvents
 
-        _ = Init();
+        if (runInit)
+        {
+            _ = Init();
+        }
     }
 
     private async Task Init()
@@ -300,23 +353,31 @@ public partial class StatusBarViewModel : MyReactiveObject
     private void UpdateConnectionState()
     {
         // No active server means no running core: never report "connected" in that case.
-        var connected = _runningServerName.IsNotEmpty() && IsTrafficRouted;
+        HasActiveServer = _runningServerName.IsNotEmpty();
+        var connected = HasActiveServer && IsTrafficRouted;
         BlConnected = connected;
         ConnectionStateDisplay = connected ? ResUI.TbConnected : ResUI.TbDisconnected;
     }
 
     private void UpdateConnectionSummary()
     {
-        if (_runningServerName.IsNullOrEmpty())
+        HasActiveServer = _runningServerName.IsNotEmpty();
+        ActiveRoutingName = SelectedRouting?.Remarks.IsNotEmpty() == true
+            ? GetRoutingDisplayName(SelectedRouting.Remarks)
+            : string.Empty;
+
+        if (!HasActiveServer)
         {
-            ConnectionSummaryDisplay = _blServersLoaded ? ResUI.TbNoServerSelected : string.Empty;
+            ActiveServerName = _blServersLoaded ? ResUI.TbNoServerSelected : string.Empty;
+            ConnectionSummaryDisplay = ActiveServerName;
             return;
         }
 
-        var parts = new List<string> { _runningServerName };
-        if (SelectedRouting?.Remarks.IsNotEmpty() == true)
+        ActiveServerName = _runningServerName;
+        var parts = new List<string> { ActiveServerName };
+        if (ActiveRoutingName.IsNotEmpty())
         {
-            parts.Add(GetRoutingDisplayName(SelectedRouting.Remarks));
+            parts.Add(ActiveRoutingName);
         }
         ConnectionSummaryDisplay = string.Join(" · ", parts);
     }
@@ -325,8 +386,12 @@ public partial class StatusBarViewModel : MyReactiveObject
     /// Built-in routing presets are stored as "V4-&lt;name&gt;"; the version prefix is technical
     /// and is not shown in the top bar.
     /// </summary>
-    private static string GetRoutingDisplayName(string remarks)
+    public static string GetRoutingDisplayName(string? remarks)
     {
+        if (remarks.IsNullOrEmpty())
+        {
+            return string.Empty;
+        }
         var match = Regex.Match(remarks, @"^V\d+-(.+)$");
         return match.Success ? match.Groups[1].Value : remarks;
     }
@@ -572,6 +637,21 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public async Task UpdateStatistics(ServerSpeedItem update)
     {
+        if (update == null)
+        {
+            return;
+        }
+
+        ProxyUpBps = update.ProxyUp;
+        ProxyDownBps = update.ProxyDown;
+        DirectUpBps = update.DirectUp;
+        DirectDownBps = update.DirectDown;
+        ProxyUpDisplay = $"{Utils.HumanFy(update.ProxyUp)}/s";
+        ProxyDownDisplay = $"{Utils.HumanFy(update.ProxyDown)}/s";
+        DirectUpDisplay = $"{Utils.HumanFy(update.DirectUp)}/s";
+        DirectDownDisplay = $"{Utils.HumanFy(update.DirectDown)}/s";
+        SpeedSampleReceived.Publish(update);
+
         if (!_config.GuiItem.DisplayRealTimeSpeed)
         {
             return;
