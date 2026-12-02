@@ -1,0 +1,141 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="TropaPrimaryBrush" Color="#2563EB" />
+            <SolidColorBrush x:Key="TropaPrimaryHoverBrush" Color="#1D4ED8" />
+            <SolidColorBrush x:Key="TropaPrimaryPressedBrush" Color="#1E40AF" />
+            <SolidColorBrush x:Key="TropaDarkAccentBrush" Color="#080E1D" />
+            <SolidColorBrush x:Key="TropaLightAccentBrush" Color="#E9F0FA" />
+            <SolidColorBrush x:Key="TropaCyanBrush" Color="#0284C7" />
+            <SolidColorBrush x:Key="TropaVioletBrush" Color="#6D28D9" />
+            <SolidColorBrush x:Key="TropaAmberBrush" Color="#D97706" />
+            <SolidColorBrush x:Key="TropaSuccessBrush" Color="#16A34A" />
+            <SolidColorBrush x:Key="TropaDangerBrush" Color="#DC2626" />
+            <SolidColorBrush x:Key="TropaBrandRingIdleBrush" Color="#CBD5E8" />
+            <SolidColorBrush x:Key="TropaHeroGlowBrush" Color="#1E2563EB" />
+
+            <LinearGradientBrush x:Key="TropaBrandGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#0EA5E9" />
+                <GradientStop Offset="0.5" Color="#2563EB" />
+                <GradientStop Offset="1" Color="#6D28D9" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="TropaWindowBg" Color="#F2F6FC" />
+            <SolidColorBrush x:Key="TropaSidebarBg" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TropaCardBg" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TropaCardAltBg" Color="#F6F9FE" />
+            <SolidColorBrush x:Key="TropaCardBorder" Color="#DCE4F2" />
+            <SolidColorBrush x:Key="TropaHoverBg" Color="#EBF1FC" />
+            <SolidColorBrush x:Key="TropaNavActiveBg" Color="#E6EEFE" />
+
+            <SolidColorBrush x:Key="TropaPrimarySoftBrush" Color="#1A2563EB" />
+            <SolidColorBrush x:Key="TropaSuccessSoftBrush" Color="#1A16A34A" />
+            <SolidColorBrush x:Key="TropaAmberSoftBrush" Color="#1AD97706" />
+            <SolidColorBrush x:Key="TropaNeutralSoftBrush" Color="#145A6A85" />
+
+            <SolidColorBrush x:Key="TropaTitleTextBrush" Color="#0B1325" />
+            <SolidColorBrush x:Key="TropaSubtleTextBrush" Color="#5A6A85" />
+            <SolidColorBrush x:Key="TropaGraphGridBrush" Color="#140B1325" />
+            <SolidColorBrush x:Key="TropaGraphDownStroke" Color="#2563EB" />
+            <SolidColorBrush x:Key="TropaGraphDownFill" Color="#262563EB" />
+            <SolidColorBrush x:Key="TropaGraphUpStroke" Color="#7544F5" />
+            <SolidColorBrush x:Key="TropaGraphUpFill" Color="#207544F5" />
+
+            <SolidColorBrush x:Key="SemiColorPrimary" Color="#2563EB" />
+            <SolidColorBrush x:Key="SemiColorPrimaryPointerover" Color="#3B82F6" />
+            <SolidColorBrush x:Key="SemiColorPrimaryActive" Color="#1D4ED8" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="TropaPrimaryBrush" Color="#2563EB" />
+            <SolidColorBrush x:Key="TropaPrimaryHoverBrush" Color="#1D4ED8" />
+            <SolidColorBrush x:Key="TropaPrimaryPressedBrush" Color="#1E40AF" />
+            <SolidColorBrush x:Key="TropaDarkAccentBrush" Color="#080E1D" />
+            <SolidColorBrush x:Key="TropaLightAccentBrush" Color="#E9F0FA" />
+            <SolidColorBrush x:Key="TropaCyanBrush" Color="#0284C7" />
+            <SolidColorBrush x:Key="TropaVioletBrush" Color="#6D28D9" />
+            <SolidColorBrush x:Key="TropaAmberBrush" Color="#D97706" />
+            <SolidColorBrush x:Key="TropaSuccessBrush" Color="#16A34A" />
+            <SolidColorBrush x:Key="TropaDangerBrush" Color="#DC2626" />
+            <SolidColorBrush x:Key="TropaBrandRingIdleBrush" Color="#CBD5E8" />
+            <SolidColorBrush x:Key="TropaHeroGlowBrush" Color="#1E2563EB" />
+
+            <LinearGradientBrush x:Key="TropaBrandGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#0EA5E9" />
+                <GradientStop Offset="0.5" Color="#2563EB" />
+                <GradientStop Offset="1" Color="#6D28D9" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="TropaWindowBg" Color="#F2F6FC" />
+            <SolidColorBrush x:Key="TropaSidebarBg" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TropaCardBg" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TropaCardAltBg" Color="#F6F9FE" />
+            <SolidColorBrush x:Key="TropaCardBorder" Color="#DCE4F2" />
+            <SolidColorBrush x:Key="TropaHoverBg" Color="#EBF1FC" />
+            <SolidColorBrush x:Key="TropaNavActiveBg" Color="#E6EEFE" />
+
+            <SolidColorBrush x:Key="TropaPrimarySoftBrush" Color="#1A2563EB" />
+            <SolidColorBrush x:Key="TropaSuccessSoftBrush" Color="#1A16A34A" />
+            <SolidColorBrush x:Key="TropaAmberSoftBrush" Color="#1AD97706" />
+            <SolidColorBrush x:Key="TropaNeutralSoftBrush" Color="#145A6A85" />
+
+            <SolidColorBrush x:Key="TropaTitleTextBrush" Color="#0B1325" />
+            <SolidColorBrush x:Key="TropaSubtleTextBrush" Color="#5A6A85" />
+            <SolidColorBrush x:Key="TropaGraphGridBrush" Color="#140B1325" />
+            <SolidColorBrush x:Key="TropaGraphDownStroke" Color="#2563EB" />
+            <SolidColorBrush x:Key="TropaGraphDownFill" Color="#262563EB" />
+            <SolidColorBrush x:Key="TropaGraphUpStroke" Color="#7544F5" />
+            <SolidColorBrush x:Key="TropaGraphUpFill" Color="#207544F5" />
+
+            <SolidColorBrush x:Key="SemiColorPrimary" Color="#2563EB" />
+            <SolidColorBrush x:Key="SemiColorPrimaryPointerover" Color="#3B82F6" />
+            <SolidColorBrush x:Key="SemiColorPrimaryActive" Color="#1D4ED8" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="TropaPrimaryBrush" Color="#387DFF" />
+            <SolidColorBrush x:Key="TropaPrimaryHoverBrush" Color="#5291FF" />
+            <SolidColorBrush x:Key="TropaPrimaryPressedBrush" Color="#2563EB" />
+            <SolidColorBrush x:Key="TropaDarkAccentBrush" Color="#080E1D" />
+            <SolidColorBrush x:Key="TropaLightAccentBrush" Color="#E9F0FA" />
+            <SolidColorBrush x:Key="TropaCyanBrush" Color="#1EC5F8" />
+            <SolidColorBrush x:Key="TropaVioletBrush" Color="#7544F5" />
+            <SolidColorBrush x:Key="TropaAmberBrush" Color="#F59E0B" />
+            <SolidColorBrush x:Key="TropaSuccessBrush" Color="#22C55E" />
+            <SolidColorBrush x:Key="TropaDangerBrush" Color="#EF4444" />
+            <SolidColorBrush x:Key="TropaBrandRingIdleBrush" Color="#2A3D66" />
+            <SolidColorBrush x:Key="TropaHeroGlowBrush" Color="#2A1EC5F8" />
+
+            <LinearGradientBrush x:Key="TropaBrandGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#1EC5F8" />
+                <GradientStop Offset="0.48" Color="#387DFF" />
+                <GradientStop Offset="1" Color="#7544F5" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="TropaWindowBg" Color="#080E1D" />
+            <SolidColorBrush x:Key="TropaSidebarBg" Color="#0C1427" />
+            <SolidColorBrush x:Key="TropaCardBg" Color="#101A30" />
+            <SolidColorBrush x:Key="TropaCardAltBg" Color="#16233F" />
+            <SolidColorBrush x:Key="TropaCardBorder" Color="#203254" />
+            <SolidColorBrush x:Key="TropaHoverBg" Color="#1A2A4B" />
+            <SolidColorBrush x:Key="TropaNavActiveBg" Color="#18294D" />
+
+            <SolidColorBrush x:Key="TropaPrimarySoftBrush" Color="#24387DFF" />
+            <SolidColorBrush x:Key="TropaSuccessSoftBrush" Color="#2222C55E" />
+            <SolidColorBrush x:Key="TropaAmberSoftBrush" Color="#22F59E0B" />
+            <SolidColorBrush x:Key="TropaNeutralSoftBrush" Color="#208B9BB4" />
+
+            <SolidColorBrush x:Key="TropaTitleTextBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TropaSubtleTextBrush" Color="#93A4C3" />
+            <SolidColorBrush x:Key="TropaGraphGridBrush" Color="#18E9F0FA" />
+            <SolidColorBrush x:Key="TropaGraphDownStroke" Color="#1EC5F8" />
+            <SolidColorBrush x:Key="TropaGraphDownFill" Color="#301EC5F8" />
+            <SolidColorBrush x:Key="TropaGraphUpStroke" Color="#7544F5" />
+            <SolidColorBrush x:Key="TropaGraphUpFill" Color="#287544F5" />
+
+            <SolidColorBrush x:Key="SemiColorPrimary" Color="#387DFF" />
+            <SolidColorBrush x:Key="SemiColorPrimaryPointerover" Color="#5291FF" />
+            <SolidColorBrush x:Key="SemiColorPrimaryActive" Color="#2563EB" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

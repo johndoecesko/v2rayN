@@ -16,6 +16,11 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
 
         _config = ConfigTextHandler.Config;
 
+        if (Utils.IsNonWindows())
+        {
+            menuProfilesAddViaScan.IsVisible = false;
+        }
+
         menuSelectAll.Click += menuSelectAll_Click;
         btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
         txtServerFilter.KeyDown += TxtServerFilter_KeyDown;
@@ -158,6 +163,36 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
         });
 
         RestoreUI();
+    }
+
+    public void AttachMainViewModel(MainWindowViewModel mainVm)
+    {
+        menuProfilesAddViaClipboard.Command = mainVm.AddServerViaClipboardCmd;
+        menuProfilesAddViaScan.Command = mainVm.AddServerViaScanCmd;
+        menuProfilesAddViaImage.Command = mainVm.AddServerViaImageCmd;
+
+        menuProfilesAddVless.Command = mainVm.AddVlessServerCmd;
+        menuProfilesAddVmess.Command = mainVm.AddVmessServerCmd;
+        menuProfilesAddTrojan.Command = mainVm.AddTrojanServerCmd;
+        menuProfilesAddSs.Command = mainVm.AddShadowsocksServerCmd;
+        menuProfilesAddHy2.Command = mainVm.AddHysteria2ServerCmd;
+        menuProfilesAddTuic.Command = mainVm.AddTuicServerCmd;
+        menuProfilesAddAnytls.Command = mainVm.AddAnytlsServerCmd;
+        menuProfilesAddNaive.Command = mainVm.AddNaiveServerCmd;
+        menuProfilesAddWg.Command = mainVm.AddWireguardServerCmd;
+        menuProfilesAddMasque.Command = mainVm.AddMasqueServerCmd;
+        menuProfilesAddSocks.Command = mainVm.AddSocksServerCmd;
+        menuProfilesAddHttp.Command = mainVm.AddHttpServerCmd;
+
+        menuProfilesAddCustom.Command = mainVm.AddCustomServerCmd;
+        menuProfilesAddPolicyGroup.Command = mainVm.AddPolicyGroupServerCmd;
+        menuProfilesAddProxyChain.Command = mainVm.AddProxyChainServerCmd;
+        menuProfilesAddCustomOutbound.Command = mainVm.AddCustomOutboundServerCmd;
+
+        menuProfilesSubUpdateAll.Command = mainVm.SubUpdateCmd;
+        menuProfilesSubUpdateAllProxy.Command = mainVm.SubUpdateViaProxyCmd;
+        menuProfilesSubGroupUpdate.Command = mainVm.SubGroupUpdateCmd;
+        menuProfilesSubGroupUpdateProxy.Command = mainVm.SubGroupUpdateViaProxyCmd;
     }
 
     private async void LstProfiles_Sorting(object? sender, DataGridColumnEventArgs e)

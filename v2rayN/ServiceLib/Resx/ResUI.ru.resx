@@ -2082,4 +2082,82 @@
   <data name="MsgCheckUpdateViaGitRefsFailed" xml:space="preserve">
     <value>Ссылки Git для {0} недоступны</value>
   </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Подключение</value>
+  </data>
+  <data name="NavServers" xml:space="preserve">
+    <value>Серверы</value>
+  </data>
+  <data name="NavProxies" xml:space="preserve">
+    <value>Прокси</value>
+  </data>
+  <data name="NavConnections" xml:space="preserve">
+    <value>Соединения</value>
+  </data>
+  <data name="NavLogs" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="DashConnect" xml:space="preserve">
+    <value>Подключить</value>
+  </data>
+  <data name="DashDisconnect" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="DashCurrentServer" xml:space="preserve">
+    <value>Текущий сервер</value>
+  </data>
+  <data name="DashChangeServer" xml:space="preserve">
+    <value>Выбрать сервер</value>
+  </data>
+  <data name="DashCheckIp" xml:space="preserve">
+    <value>Проверить IP и пинг</value>
+  </data>
+  <data name="DashSystemProxy" xml:space="preserve">
+    <value>Системный прокси</value>
+  </data>
+  <data name="DashTunMode" xml:space="preserve">
+    <value>Режим TUN</value>
+  </data>
+  <data name="DashTunHint" xml:space="preserve">
+    <value>Весь системный трафик через туннель</value>
+  </data>
+  <data name="DashRouting" xml:space="preserve">
+    <value>Маршрутизация</value>
+  </data>
+  <data name="DashTrafficTitle" xml:space="preserve">
+    <value>Скорость трафика</value>
+  </data>
+  <data name="DashDownload" xml:space="preserve">
+    <value>Загрузка</value>
+  </data>
+  <data name="DashUpload" xml:space="preserve">
+    <value>Отдача</value>
+  </data>
+  <data name="DashQuickActions" xml:space="preserve">
+    <value>Быстрые действия</value>
+  </data>
+  <data name="DashCopyEnv" xml:space="preserve">
+    <value>Копировать прокси-команды</value>
+  </data>
+  <data name="SettingsAppearance" xml:space="preserve">
+    <value>Внешний вид</value>
+  </data>
+  <data name="SettingsNetwork" xml:space="preserve">
+    <value>Сеть и маршрутизация</value>
+  </data>
+  <data name="SettingsSystem" xml:space="preserve">
+    <value>Система и обслуживание</value>
+  </data>
+  <data name="SettingsHelp" xml:space="preserve">
+    <value>Справка и ресурсы</value>
+  </data>
+  <data name="SettingsThemeQuickToggle" xml:space="preserve">
+    <value>Переключить тему</value>
+  </data>
+  <data name="BtnAddServer" xml:space="preserve">
+    <value>Добавить сервер</value>
+  </data>
 </root>

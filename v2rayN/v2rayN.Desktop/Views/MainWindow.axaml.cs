@@ -1,110 +1,76 @@
 using Avalonia.Controls.Notifications;
-using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
 using DialogHostAvalonia;
 using v2rayN.Desktop.Base;
 using v2rayN.Desktop.Common;
 using v2rayN.Desktop.Manager;
+using v2rayN.Desktop.ViewModels;
 
 namespace v2rayN.Desktop.Views;
 
 public partial class MainWindow : WindowBase<MainWindowViewModel>
 {
+    private enum NavSection
+    {
+        Dashboard,
+        Servers,
+        Proxies,
+        Connections,
+        Logs,
+        Settings,
+    }
+
     private static Config _config;
     private readonly WindowNotificationManager? _manager;
+    private readonly ThemeSettingViewModel _themeViewModel;
     private CheckUpdateView? _checkUpdateView;
     private BackupAndRestoreView? _backupAndRestoreView;
     private bool _blCloseByUser = false;
 
-    private MsgView? _msgView;
+    private DashboardView? _dashboardView;
     private ProfilesView? _profilesView;
-    private ClashConnectionsView? _clashConnectionsView;
     private ClashProxiesView? _clashProxiesView;
+    private ClashConnectionsView? _clashConnectionsView;
+    private MsgView? _msgView;
+    private SettingsHubView? _settingsHubView;
+    private NavSection _currentSection = NavSection.Dashboard;
 
     public MainWindow()
     {
         InitializeComponent();
 
         _config = ConfigTextHandler.Config;
+        _themeViewModel = new ThemeSettingViewModel();
         _manager = new WindowNotificationManager(TopLevel.GetTopLevel(this)) { MaxItems = 3, Position = NotificationPosition.TopRight };
 
         KeyDown += MainWindow_KeyDown;
-        menuSettingsSetUWP.Click += MenuSettingsSetUWP_Click;
-        menuCheckUpdate.Click += MenuCheckUpdate_Click;
         btnNewUpdate.Click += MenuCheckUpdate_Click;
-        menuBackupAndRestore.Click += MenuBackupAndRestore_Click;
-        menuClose.Click += MenuClose_Click;
+        btnQuickTheme.Click += (_, _) => ToggleQuickTheme();
+        btnExit.Click += MenuClose_Click;
 
-        conTheme.Content ??= new ThemeSettingView();
+        navDashboard.Click += (_, _) => NavigateTo(NavSection.Dashboard);
+        navServers.Click += (_, _) => NavigateTo(NavSection.Servers);
+        navProxies.Click += (_, _) => NavigateTo(NavSection.Proxies);
+        navConnections.Click += (_, _) => NavigateTo(NavSection.Connections);
+        navLogs.Click += (_, _) => NavigateTo(NavSection.Logs);
+        navSettings.Click += (_, _) => NavigateTo(NavSection.Settings);
+
+        txtBrandVersion.Text = $"v{Utils.GetVersionInfo()}";
 
         this.WhenActivated(disposables =>
         {
-            //servers
-            this.BindCommand(ViewModel, vm => vm.AddVmessServerCmd, v => v.menuAddVmessServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddVlessServerCmd, v => v.menuAddVlessServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddShadowsocksServerCmd, v => v.menuAddShadowsocksServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddSocksServerCmd, v => v.menuAddSocksServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddHttpServerCmd, v => v.menuAddHttpServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddTrojanServerCmd, v => v.menuAddTrojanServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddHysteria2ServerCmd, v => v.menuAddHysteria2Server).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddTuicServerCmd, v => v.menuAddTuicServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddWireguardServerCmd, v => v.menuAddWireguardServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddAnytlsServerCmd, v => v.menuAddAnytlsServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddNaiveServerCmd, v => v.menuAddNaiveServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddMasqueServerCmd, v => v.menuAddMasqueServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddCustomServerCmd, v => v.menuAddCustomServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddCustomOutboundServerCmd, v => v.menuAddCustomOutboundServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddPolicyGroupServerCmd, v => v.menuAddPolicyGroupServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddProxyChainServerCmd, v => v.menuAddProxyChainServer).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddServerViaClipboardCmd, v => v.menuAddServerViaClipboard).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddServerViaScanCmd, v => v.menuAddServerViaScan).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.AddServerViaImageCmd, v => v.menuAddServerViaImage).DisposeWith(disposables);
-
-            //connection indicator (state lives in StatusBarViewModel)
-            this.BindCommand(ViewModel, vm => vm.ToggleConnectionCmd, v => v.btnConnection).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.ConnectionStateDisplay, v => v.txtConnectionState.Text).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.ConnectionSummaryDisplay, v => v.txtConnectionSummary.Text).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.RunningInfoDisplay, v => v.txtConnectionInfo.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.BlConnected, v => v.dotConnected.IsVisible).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.BlConnected, v => v.dotDisconnected.IsVisible, connected => !connected).DisposeWith(disposables);
-
-            //sub
-            this.BindCommand(ViewModel, vm => vm.SubSettingCmd, v => v.menuSubSetting).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubAddCmd, v => v.menuSubAddNew).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubUpdateCmd, v => v.menuSubUpdate).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubUpdateViaProxyCmd, v => v.menuSubUpdateViaProxy).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubGroupUpdateCmd, v => v.menuSubGroupUpdate).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.SubGroupUpdateViaProxyCmd, v => v.menuSubGroupUpdateViaProxy).DisposeWith(disposables);
-
-            //setting
-            this.BindCommand(ViewModel, vm => vm.OptionSettingCmd, v => v.menuOptionSetting).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.RoutingSettingCmd, v => v.menuRoutingSetting).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.DNSSettingCmd, v => v.menuDNSSetting).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.FullConfigTemplateCmd, v => v.menuFullConfigTemplate).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.GlobalHotkeySettingCmd, v => v.menuGlobalHotkeySetting).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.RebootAsAdminCmd, v => v.menuRebootAsAdmin).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.ClearServerStatisticsCmd, v => v.menuClearServerStatistics).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.OpenTheFileLocationCmd, v => v.menuOpenTheFileLocation).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.RegionalPresetDefaultCmd, v => v.menuRegionalPresetsDefault).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.RegionalPresetRussiaCmd, v => v.menuRegionalPresetsRussia).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.RegionalPresetIranCmd, v => v.menuRegionalPresetsIran).DisposeWith(disposables);
-
-            //help
-            this.BindCommand(ViewModel, vm => vm.OpenSetupGuideCmd, v => v.menuSetupGuide).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.OpenAboutCmd, v => v.menuAbout).DisposeWith(disposables);
-
-            this.BindCommand(ViewModel, vm => vm.ReloadCmd, v => v.menuReload).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.BlReloadEnabled, v => v.menuReload.IsEnabled).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.BlNewUpdate, v => v.btnNewUpdate.IsVisible).DisposeWith(disposables);
-
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel, v => v.contentStatusBarView.Content).DisposeWith(disposables);
 
-            var layoutBindings = new SingleReplaceableDisposable().DisposeWith(disposables);
-            this.WhenAnyValue(v => v.ViewModel.MainGirdOrientation)
+            this.WhenAnyValue(v => v.ViewModel!.ShowClashUI)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(orientation =>
+                .Subscribe(show =>
                 {
-                    UpdateLayout(orientation, layoutBindings);
+                    if (!show && _currentSection is NavSection.Proxies or NavSection.Connections)
+                    {
+                        NavigateTo(NavSection.Dashboard);
+                    }
                 })
                 .DisposeWith(disposables);
 
@@ -152,6 +118,8 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
               .ObserveOn(RxSchedulers.MainThreadScheduler)
               .Subscribe(Shutdown)
               .DisposeWith(disposables);
+
+            NavigateTo(_currentSection);
         });
 
         if (Utils.IsWindows())
@@ -167,16 +135,101 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         else
         {
             Title = $"{Utils.GetVersion()}";
-            menuAddServerViaScan.IsVisible = false;
         }
 
         if (_config.UiItem.AutoHideStartup && Utils.IsWindows())
         {
             WindowState = WindowState.Minimized;
         }
-
-        AddHelpMenuItem();
     }
+
+    #region Navigation
+
+    private void NavigateTo(NavSection section)
+    {
+        if (section is NavSection.Proxies or NavSection.Connections && ViewModel?.ShowClashUI != true)
+        {
+            section = NavSection.Dashboard;
+        }
+
+        _currentSection = section;
+        UpdateNavButtonStates(section);
+
+        contentMain.Content = section switch
+        {
+            NavSection.Servers => EnsureProfilesView(),
+            NavSection.Proxies => _clashProxiesView ??= new ClashProxiesView { DataContext = ViewModel?.ClashProxiesViewModel },
+            NavSection.Connections => _clashConnectionsView ??= new ClashConnectionsView { DataContext = ViewModel?.ClashConnectionsViewModel },
+            NavSection.Logs => _msgView ??= new MsgView { DataContext = ViewModel?.MsgViewModel },
+            NavSection.Settings => EnsureSettingsHubView(),
+            _ => EnsureDashboardView(),
+        };
+    }
+
+    private DashboardView EnsureDashboardView()
+    {
+        if (_dashboardView is null)
+        {
+            _dashboardView = new DashboardView { ViewModel = ViewModel };
+            _dashboardView.NavigateToServersRequested += () => NavigateTo(NavSection.Servers);
+        }
+        else
+        {
+            _dashboardView.ViewModel = ViewModel;
+        }
+        return _dashboardView;
+    }
+
+    private ProfilesView EnsureProfilesView()
+    {
+        if (_profilesView is null)
+        {
+            _profilesView = new ProfilesView { DataContext = ViewModel?.ProfilesViewModel };
+            if (ViewModel != null)
+            {
+                _profilesView.AttachMainViewModel(ViewModel);
+            }
+        }
+        return _profilesView;
+    }
+
+    private SettingsHubView EnsureSettingsHubView()
+    {
+        if (_settingsHubView is null)
+        {
+            _settingsHubView = new SettingsHubView { ViewModel = ViewModel };
+            _settingsHubView.AttachThemeViewModel(_themeViewModel);
+            _settingsHubView.CheckUpdateRequested += () => MenuCheckUpdate_Click(this, new RoutedEventArgs());
+            _settingsHubView.BackupAndRestoreRequested += () => MenuBackupAndRestore_Click(this, new RoutedEventArgs());
+            _settingsHubView.UwpLoopbackRequested += () => MenuSettingsSetUWP_Click(this, new RoutedEventArgs());
+        }
+        else
+        {
+            _settingsHubView.ViewModel = ViewModel;
+        }
+        return _settingsHubView;
+    }
+
+    private void UpdateNavButtonStates(NavSection activeSection)
+    {
+        navDashboard.Classes.Set("Active", activeSection == NavSection.Dashboard);
+        navServers.Classes.Set("Active", activeSection == NavSection.Servers);
+        navProxies.Classes.Set("Active", activeSection == NavSection.Proxies);
+        navConnections.Classes.Set("Active", activeSection == NavSection.Connections);
+        navLogs.Classes.Set("Active", activeSection == NavSection.Logs);
+        navSettings.Classes.Set("Active", activeSection == NavSection.Settings);
+    }
+
+    private void ToggleQuickTheme()
+    {
+        var isCurrentlyDark = _themeViewModel.CurrentTheme is nameof(ETheme.Dark)
+            or nameof(ETheme.Aquatic)
+            or nameof(ETheme.Dusk)
+            or nameof(ETheme.NightSky);
+        _themeViewModel.CurrentTheme = isCurrentlyDark ? nameof(ETheme.Light) : nameof(ETheme.Dark);
+    }
+
+    #endregion Navigation
 
     #region Event
 
@@ -217,27 +270,18 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
             return;
         }
 
-        try
-        {
-            Logging.SaveLog("OnClosing -> " + e.CloseReason.ToString());
+        Logging.SaveLog("OnClosing -> " + e.CloseReason.ToString());
 
-            switch (e.CloseReason)
-            {
-                case WindowCloseReason.OwnerWindowClosing or WindowCloseReason.WindowClosing:
-                    e.Cancel = true;
-                    ShowHideWindow(false);
-                    break;
-
-                case WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown:
-                    await AppManager.Instance.AppExitAsync(false);
-                    break;
-            }
-        }
-        catch (Exception ex)
+        switch (e.CloseReason)
         {
-            // Never let the async void closing handler take the process down
-            // (an unhandled exception here aborts the app with SIGABRT on macOS).
-            Logging.SaveLog("OnClosing", ex);
+            case WindowCloseReason.OwnerWindowClosing or WindowCloseReason.WindowClosing:
+                e.Cancel = true;
+                ShowHideWindow(false);
+                break;
+
+            case WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown:
+                await AppManager.Instance.AppExitAsync(false);
+                break;
         }
 
         base.OnClosing(e);
@@ -393,235 +437,9 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         }
     }
 
-    private void RestoreUI()
-    {
-        if (_config.UiItem.MainGirdHeight1 > 0 && _config.UiItem.MainGirdHeight2 > 0)
-        {
-            if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
-            {
-                gridMain.ColumnDefinitions[0].Width = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
-                gridMain.ColumnDefinitions[2].Width = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
-            }
-            else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
-            {
-                gridMain.RowDefinitions[0].Height = new GridLength(_config.UiItem.MainGirdHeight1, GridUnitType.Star);
-                gridMain.RowDefinitions[2].Height = new GridLength(_config.UiItem.MainGirdHeight2, GridUnitType.Star);
-            }
-        }
-    }
-
     private void StorageUI()
     {
         ConfigTextHandler.SaveWindowSizeItem(GetType().Name, Width, Height);
-
-        if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
-        {
-            ConfigTextHandler.SaveMainGirdHeight(gridMain.ColumnDefinitions[0].ActualWidth, gridMain.ColumnDefinitions[2].ActualWidth);
-        }
-        else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
-        {
-            ConfigTextHandler.SaveMainGirdHeight(gridMain.RowDefinitions[0].ActualHeight, gridMain.RowDefinitions[2].ActualHeight);
-        }
-    }
-
-    private void UpdateLayout(EGirdOrientation orientation, SingleReplaceableDisposable disposable)
-    {
-        var currentLayoutDisposables = new MultipleDisposable();
-        disposable.Create(currentLayoutDisposables);
-        gridMain.IsVisible = true;
-        _msgView ??= new MsgView
-        {
-            DataContext = ViewModel?.MsgViewModel,
-        };
-        _profilesView ??= new ProfilesView
-        {
-            DataContext = ViewModel?.ProfilesViewModel,
-        };
-        _clashProxiesView ??= new ClashProxiesView
-        {
-            DataContext = ViewModel?.ClashProxiesViewModel,
-        };
-        _clashConnectionsView ??= new ClashConnectionsView
-        {
-            DataContext = ViewModel?.ClashConnectionsViewModel,
-        };
-
-        switch (orientation)
-        {
-            case EGirdOrientation.Horizontal:
-            default:
-                gridMain.ColumnDefinitions = new ColumnDefinitions("1*,10,1*");
-                gridMain.RowDefinitions = new RowDefinitions("1*");
-                Grid.SetColumn(tabProfiles, 0);
-                Grid.SetColumn(gridSplitter, 1);
-                Grid.SetColumn(tabDockPanel, 2);
-                Grid.SetRow(tabProfiles, 0);
-                Grid.SetRow(gridSplitter, 0);
-                Grid.SetRow(tabDockPanel, 0);
-                tabStripH.IsVisible = true;
-                tabStripV.IsVisible = false;
-                gridSplitter.IsVisible = true;
-                gridSplitter.HorizontalAlignment = HorizontalAlignment.Stretch;
-                tabContent.Content = null;
-                tabProfiles.Content = _profilesView;
-                this.WhenAnyValue(x => x.ViewModel!.ShowClashUI)
-                    .ObserveOn(RxSchedulers.MainThreadScheduler)
-                    .Subscribe(show =>
-                    {
-                        if (show)
-                        {
-                            tabStripH.ItemsSource = new List<string>
-                            {
-                                ResUI.MsgInformationTitle,
-                                ResUI.TbProxies,
-                                ResUI.TbConnections,
-                            };
-                            tabStripH.IsVisible = true;
-                        }
-                        else
-                        {
-                            tabStripH.IsVisible = false;
-                            tabStripH.ItemsSource = new List<string>();
-                        }
-                    }).DisposeWith(currentLayoutDisposables);
-                tabStripH.GetObservable(SelectingItemsControl.SelectedIndexProperty)
-                    .Subscribe(index =>
-                    {
-                        tabContent.Content = index switch
-                        {
-                            1 => _clashProxiesView,
-                            2 => _clashConnectionsView,
-                            _ => _msgView,
-                        };
-                    }).DisposeWith(currentLayoutDisposables);
-                break;
-
-            case EGirdOrientation.Vertical:
-                gridMain.RowDefinitions = new RowDefinitions("1*,10,1*");
-                gridMain.ColumnDefinitions = new ColumnDefinitions("1*");
-                Grid.SetRow(tabProfiles, 0);
-                Grid.SetRow(gridSplitter, 1);
-                Grid.SetRow(tabDockPanel, 2);
-                Grid.SetColumn(tabProfiles, 0);
-                Grid.SetColumn(gridSplitter, 0);
-                Grid.SetColumn(tabDockPanel, 0);
-                tabStripV.IsVisible = true;
-                tabStripH.IsVisible = false;
-                gridSplitter.IsVisible = true;
-                gridSplitter.VerticalAlignment = VerticalAlignment.Stretch;
-                tabContent.Content = null;
-                tabProfiles.Content = _profilesView;
-                this.WhenAnyValue(x => x.ViewModel!.ShowClashUI)
-                    .ObserveOn(RxSchedulers.MainThreadScheduler)
-                    .Subscribe(show =>
-                    {
-                        if (show)
-                        {
-                            tabStripV.ItemsSource = new List<string>
-                            {
-                                ResUI.MsgInformationTitle,
-                                ResUI.TbProxies,
-                                ResUI.TbConnections,
-                            };
-                            tabStripV.IsVisible = true;
-                        }
-                        else
-                        {
-                            tabStripV.IsVisible = false;
-                            tabStripV.ItemsSource = new List<string>();
-                        }
-                    }).DisposeWith(currentLayoutDisposables);
-                tabStripV.GetObservable(SelectingItemsControl.SelectedIndexProperty)
-                    .Subscribe(index =>
-                    {
-                        tabContent.Content = index switch
-                        {
-                            1 => _clashProxiesView,
-                            2 => _clashConnectionsView,
-                            _ => _msgView,
-                        };
-                    }).DisposeWith(currentLayoutDisposables);
-                break;
-
-            case EGirdOrientation.Tab:
-                gridMain.RowDefinitions = new RowDefinitions("1*");
-                gridMain.ColumnDefinitions = new ColumnDefinitions("1*");
-                Grid.SetColumn(tabProfiles, 0);
-                Grid.SetColumn(gridSplitter, 0);
-                Grid.SetColumn(tabDockPanel, 0);
-                Grid.SetRow(tabProfiles, 0);
-                Grid.SetRow(gridSplitter, 0);
-                Grid.SetRow(tabDockPanel, 0);
-                tabStripV.IsVisible = true;
-                tabStripH.IsVisible = false;
-                gridSplitter.IsVisible = false;
-                tabContent.Content = null;
-                tabProfiles.Content = null;
-                this.WhenAnyValue(x => x.ViewModel!.ShowClashUI)
-                    .ObserveOn(RxSchedulers.MainThreadScheduler)
-                    .Subscribe(show =>
-                    {
-                        if (show)
-                        {
-                            tabStripV.ItemsSource = new List<string>
-                            {
-                                ResUI.menuServers,
-                                ResUI.MsgInformationTitle,
-                                ResUI.TbProxies,
-                                ResUI.TbConnections,
-                            };
-                            tabStripV.IsVisible = true;
-                        }
-                        else
-                        {
-                            tabStripV.ItemsSource = new List<string>
-                            {
-                                ResUI.menuServers,
-                                ResUI.MsgInformationTitle,
-                            };
-                            tabStripV.IsVisible = true;
-                        }
-                    }).DisposeWith(currentLayoutDisposables);
-                tabStripV.GetObservable(SelectingItemsControl.SelectedIndexProperty)
-                    .Subscribe(index =>
-                    {
-                        tabContent.Content = index switch
-                        {
-                            1 => _msgView,
-                            2 => _clashProxiesView,
-                            3 => _clashConnectionsView,
-                            _ => _profilesView,
-                        };
-                    }).DisposeWith(currentLayoutDisposables);
-                break;
-        }
-
-        RestoreUI();
-    }
-
-    private void AddHelpMenuItem()
-    {
-        var coreInfo = CoreInfoManager.Instance.GetCoreInfo();
-        foreach (var it in coreInfo
-            .Where(t => t.CoreType is not ECoreType.v2fly
-                        and not ECoreType.hysteria))
-        {
-            var item = new MenuItem()
-            {
-                Tag = it.Url?.Replace(@"/releases", ""),
-                Header = string.Format(ResUI.menuWebsiteItem, it.CoreType.ToString().Replace("_", " ")).UpperFirstChar()
-            };
-            item.Click += MenuItem_Click;
-            menuCoreWebsites.Items.Add(item);
-        }
-    }
-
-    private void MenuItem_Click(object? sender, RoutedEventArgs e)
-    {
-        if (sender is MenuItem item)
-        {
-            ProcUtils.ProcessStart(item.Tag?.ToString());
-        }
     }
 
     #endregion UI

@@ -5948,5 +5948,239 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("TbNoServerSelectedTip", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Connection 的本地化字符串。
+        /// </summary>
+        public static string NavDashboard {
+            get {
+                return ResourceManager.GetString("NavDashboard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Servers 的本地化字符串。
+        /// </summary>
+        public static string NavServers {
+            get {
+                return ResourceManager.GetString("NavServers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Proxies 的本地化字符串。
+        /// </summary>
+        public static string NavProxies {
+            get {
+                return ResourceManager.GetString("NavProxies", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Connections 的本地化字符串。
+        /// </summary>
+        public static string NavConnections {
+            get {
+                return ResourceManager.GetString("NavConnections", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Logs 的本地化字符串。
+        /// </summary>
+        public static string NavLogs {
+            get {
+                return ResourceManager.GetString("NavLogs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Settings 的本地化字符串。
+        /// </summary>
+        public static string NavSettings {
+            get {
+                return ResourceManager.GetString("NavSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Connect 的本地化字符串。
+        /// </summary>
+        public static string DashConnect {
+            get {
+                return ResourceManager.GetString("DashConnect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Disconnect 的本地化字符串。
+        /// </summary>
+        public static string DashDisconnect {
+            get {
+                return ResourceManager.GetString("DashDisconnect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Active server 的本地化字符串。
+        /// </summary>
+        public static string DashCurrentServer {
+            get {
+                return ResourceManager.GetString("DashCurrentServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Choose server 的本地化字符串。
+        /// </summary>
+        public static string DashChangeServer {
+            get {
+                return ResourceManager.GetString("DashChangeServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Check IP and ping 的本地化字符串。
+        /// </summary>
+        public static string DashCheckIp {
+            get {
+                return ResourceManager.GetString("DashCheckIp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 System proxy 的本地化字符串。
+        /// </summary>
+        public static string DashSystemProxy {
+            get {
+                return ResourceManager.GetString("DashSystemProxy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 TUN mode 的本地化字符串。
+        /// </summary>
+        public static string DashTunMode {
+            get {
+                return ResourceManager.GetString("DashTunMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Route all system traffic 的本地化字符串。
+        /// </summary>
+        public static string DashTunHint {
+            get {
+                return ResourceManager.GetString("DashTunHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Routing 的本地化字符串。
+        /// </summary>
+        public static string DashRouting {
+            get {
+                return ResourceManager.GetString("DashRouting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Traffic speed 的本地化字符串。
+        /// </summary>
+        public static string DashTrafficTitle {
+            get {
+                return ResourceManager.GetString("DashTrafficTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Download 的本地化字符串。
+        /// </summary>
+        public static string DashDownload {
+            get {
+                return ResourceManager.GetString("DashDownload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Upload 的本地化字符串。
+        /// </summary>
+        public static string DashUpload {
+            get {
+                return ResourceManager.GetString("DashUpload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Quick actions 的本地化字符串。
+        /// </summary>
+        public static string DashQuickActions {
+            get {
+                return ResourceManager.GetString("DashQuickActions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Copy proxy env 的本地化字符串。
+        /// </summary>
+        public static string DashCopyEnv {
+            get {
+                return ResourceManager.GetString("DashCopyEnv", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Appearance 的本地化字符串。
+        /// </summary>
+        public static string SettingsAppearance {
+            get {
+                return ResourceManager.GetString("SettingsAppearance", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Network and routing 的本地化字符串。
+        /// </summary>
+        public static string SettingsNetwork {
+            get {
+                return ResourceManager.GetString("SettingsNetwork", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 System and maintenance 的本地化字符串。
+        /// </summary>
+        public static string SettingsSystem {
+            get {
+                return ResourceManager.GetString("SettingsSystem", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Help and resources 的本地化字符串。
+        /// </summary>
+        public static string SettingsHelp {
+            get {
+                return ResourceManager.GetString("SettingsHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Toggle theme 的本地化字符串。
+        /// </summary>
+        public static string SettingsThemeQuickToggle {
+            get {
+                return ResourceManager.GetString("SettingsThemeQuickToggle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Add server 的本地化字符串。
+        /// </summary>
+        public static string BtnAddServer {
+            get {
+                return ResourceManager.GetString("BtnAddServer", resourceCulture);
+            }
+        }
     }
 }

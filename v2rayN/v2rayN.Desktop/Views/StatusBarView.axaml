@@ -5,78 +5,65 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     x:DataType="vms:StatusBarViewModel"
     Design.DataContext="{x:Static dd:DesignData.StatusBar}"
     mc:Ignorable="d">
-    <Grid>
-        <DockPanel Margin="{StaticResource Margin8}">
+    <Border
+        Background="{DynamicResource TropaSidebarBg}"
+        BorderBrush="{DynamicResource TropaCardBorder}"
+        BorderThickness="0,1,0,0"
+        Padding="16,7">
+        <DockPanel>
             <StackPanel
-                Margin="{StaticResource MarginLr8}"
                 VerticalAlignment="Center"
-                DockPanel.Dock="Right">
-                <TextBlock x:Name="txtSpeedProxyDisplay" HorizontalAlignment="Right" />
-                <Border Margin="1" />
-                <TextBlock x:Name="txtSpeedDirectDisplay" HorizontalAlignment="Right" />
-            </StackPanel>
-
-            <StackPanel
-                Margin="{StaticResource MarginLr8}"
-                VerticalAlignment="Center"
-                DockPanel.Dock="Left">
-                <TextBlock x:Name="txtInboundDisplay" />
-                <Border Margin="1" />
-                <TextBlock x:Name="txtInboundLanDisplay" />
-            </StackPanel>
-
-            <StackPanel
-                x:Name="spEnableTun"
-                Margin="{StaticResource MarginLr8}"
-                VerticalAlignment="Center"
-                DockPanel.Dock="Left"
-                Orientation="Horizontal">
+                DockPanel.Dock="Right"
+                Orientation="Horizontal"
+                Spacing="12">
                 <TextBlock
-                    Margin="{StaticResource MarginLr8}"
-                    VerticalAlignment="Center"
-                    Text="{x:Static resx:ResUI.TbEnableTunAs}" />
-                <ToggleSwitch
-                    x:Name="togEnableTun"
-                    Margin="{StaticResource Margin4}"
-                    HorizontalAlignment="Center"
-                    Theme="{DynamicResource SimpleToggleSwitch}" />
+                    x:Name="txtSpeedProxyDisplay"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TropaSubtleTextBrush}" />
+                <TextBlock
+                    x:Name="txtSpeedDirectDisplay"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TropaSubtleTextBrush}" />
             </StackPanel>
 
             <StackPanel
-                Margin="{StaticResource MarginLr8}"
+                Margin="0,0,16,0"
                 VerticalAlignment="Center"
                 DockPanel.Dock="Left"
-                Orientation="Horizontal">
-                <ComboBox
-                    x:Name="cmbSystemProxy"
-                    Width="160"
-                    Margin="{StaticResource MarginLr8}"
-                    ToolTip.Tip="{x:Static resx:ResUI.menuSystemproxy}">
-                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
-                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}" />
-                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}" />
-                    <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}" />
-                </ComboBox>
-
-                <ComboBox
-                    x:Name="cmbRoutings2"
-                    Width="160"
-                    Margin="{StaticResource MarginLr8}"
-                    DisplayMemberBinding="{Binding Remarks}"
-                    ItemsSource="{Binding RoutingItems}"
-                    ToolTip.Tip="{x:Static resx:ResUI.menuRouting}" />
+                Orientation="Horizontal"
+                Spacing="10">
+                <TextBlock
+                    x:Name="txtInboundDisplay"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TropaSubtleTextBrush}" />
+                <TextBlock
+                    x:Name="txtInboundLanDisplay"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TropaSubtleTextBrush}" />
             </StackPanel>
 
-            <StackPanel Margin="{StaticResource MarginLr8}" VerticalAlignment="Center">
-                <TextBlock x:Name="txtRunningServerDisplay" />
-                <Border Margin="1" />
-                <TextBlock x:Name="txtRunningInfoDisplay" />
+            <StackPanel
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="12">
+                <TextBlock
+                    x:Name="txtRunningServerDisplay"
+                    Cursor="Hand"
+                    FontSize="11.5"
+                    FontWeight="Medium"
+                    Foreground="{DynamicResource TropaTitleTextBrush}"
+                    TextTrimming="CharacterEllipsis" />
+                <TextBlock
+                    x:Name="txtRunningInfoDisplay"
+                    Cursor="Hand"
+                    FontSize="11.5"
+                    Foreground="{DynamicResource TropaSubtleTextBrush}"
+                    TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </DockPanel>
-    </Grid>
+    </Border>
 </UserControl>

@@ -1,0 +1,389 @@
+<UserControl
+    x:Class="v2rayN.Desktop.Views.DashboardView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:v2rayN.Desktop.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
+    xmlns:entities="clr-namespace:ServiceLib.Models.Entities;assembly=ServiceLib"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    d:DesignHeight="720"
+    d:DesignWidth="920"
+    x:DataType="vms:MainWindowViewModel"
+    Design.DataContext="{x:Static dd:DesignData.MainWindow}"
+    mc:Ignorable="d">
+    <UserControl.Styles>
+        <Style Selector="Border.HeroGlow">
+            <Setter Property="Width" Value="116" />
+            <Setter Property="Height" Value="116" />
+            <Setter Property="CornerRadius" Value="58" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="6" />
+        </Style>
+        <Style Selector="Border.HeroGlow.Connected">
+            <Setter Property="Background" Value="{DynamicResource TropaHeroGlowBrush}" />
+        </Style>
+        <Style Selector="Rectangle.SignalBar">
+            <Setter Property="Fill" Value="{DynamicResource TropaSubtleTextBrush}" />
+            <Setter Property="Opacity" Value="0.45" />
+            <Setter Property="RadiusX" Value="1" />
+            <Setter Property="RadiusY" Value="1" />
+        </Style>
+        <Style Selector="StackPanel.SignalActive Rectangle.SignalBar">
+            <Setter Property="Fill" Value="{DynamicResource TropaSuccessBrush}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14">
+            <!--  Hero Connection Card  -->
+            <Border Classes="TropaCard" Padding="22">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="20">
+                    <StackPanel
+                        Grid.Column="0"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8">
+                        <Border x:Name="glowRing" Classes="HeroGlow">
+                            <Button
+                                x:Name="btnPower"
+                                Classes="PowerButton"
+                                Command="{Binding ToggleConnectionCmd}"
+                                ToolTip.Tip="{x:Static resx:ResUI.TbConnectionToggleTip}">
+                                <PathIcon Data="{StaticResource IconPower}" />
+                            </Button>
+                        </Border>
+                        <TextBlock
+                            x:Name="txtPowerAction"
+                            HorizontalAlignment="Center"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TropaSubtleTextBrush}"
+                            Text="{x:Static resx:ResUI.DashConnect}" />
+                    </StackPanel>
+
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Border x:Name="badgeConnection" Classes="StatusPill">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse
+                                        x:Name="dotConnected"
+                                        Width="8"
+                                        Height="8"
+                                        VerticalAlignment="Center"
+                                        Fill="{DynamicResource TropaSuccessBrush}"
+                                        IsVisible="False" />
+                                    <Ellipse
+                                        x:Name="dotDisconnected"
+                                        Width="8"
+                                        Height="8"
+                                        VerticalAlignment="Center"
+                                        Fill="{DynamicResource TropaSubtleTextBrush}" />
+                                    <TextBlock
+                                        x:Name="txtConnectionState"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding StatusBarViewModel.ConnectionStateDisplay}" />
+                                </StackPanel>
+                            </Border>
+                            <Border
+                                Background="{DynamicResource TropaPrimarySoftBrush}"
+                                CornerRadius="999"
+                                IsVisible="{Binding StatusBarViewModel.ActiveRoutingName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Padding="10,4">
+                                <TextBlock
+                                    Foreground="{DynamicResource TropaPrimaryBrush}"
+                                    Text="{Binding StatusBarViewModel.ActiveRoutingName}" />
+                            </Border>
+                        </StackPanel>
+
+                        <Border
+                            Background="{DynamicResource TropaCardAltBg}"
+                            BorderBrush="{DynamicResource TropaCardBorder}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            HorizontalAlignment="Left"
+                            Padding="12,8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <StackPanel
+                                    x:Name="pnlSignalBars"
+                                    VerticalAlignment="Bottom"
+                                    Orientation="Horizontal"
+                                    Spacing="2">
+                                    <Rectangle Width="3" Height="5" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                    <Rectangle Width="3" Height="8" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                    <Rectangle Width="3" Height="11" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                    <Rectangle Width="3" Height="14" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                </StackPanel>
+                                <StackPanel Spacing="1">
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TropaSubtleTextBrush}"
+                                        Text="{x:Static resx:ResUI.DashCurrentServer}" />
+                                    <TextBlock
+                                        FontSize="16"
+                                        FontWeight="Bold"
+                                        Foreground="{DynamicResource TropaTitleTextBrush}"
+                                        MaxWidth="420"
+                                        Text="{Binding StatusBarViewModel.ActiveServerName}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock
+                            Foreground="{DynamicResource TropaSubtleTextBrush}"
+                            IsVisible="{Binding StatusBarViewModel.RunningInfoDisplay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Text="{Binding StatusBarViewModel.RunningInfoDisplay}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <StackPanel
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Spacing="8">
+                        <Button
+                            x:Name="btnCheckIp"
+                            MinWidth="168"
+                            Classes="QuickAction"
+                            Command="{Binding StatusBarViewModel.TestAvailabilityCmd}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource building_ping}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.DashCheckIp}" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            x:Name="btnChooseServer"
+                            MinWidth="168"
+                            Classes="QuickAction">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconServers}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.DashChangeServer}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  3-Card Mode Controls Row  -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                <!--  System Proxy  -->
+                <Border Grid.Column="0" Classes="TropaCard">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconProxies}" Foreground="{DynamicResource TropaPrimaryBrush}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TropaTitleTextBrush}"
+                                Text="{x:Static resx:ResUI.DashSystemProxy}" />
+                        </StackPanel>
+                        <ComboBox
+                            x:Name="cmbSystemProxy"
+                            HorizontalAlignment="Stretch"
+                            SelectedIndex="{Binding StatusBarViewModel.SystemProxySelected, Mode=TwoWay}">
+                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
+                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}" />
+                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}" />
+                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}" />
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+
+                <!--  TUN Mode  -->
+                <Border Grid.Column="1" Classes="TropaCard">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconDashboard}" Foreground="{DynamicResource TropaPrimaryBrush}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TropaTitleTextBrush}"
+                                    Text="{x:Static resx:ResUI.DashTunMode}" />
+                            </StackPanel>
+                            <TextBlock
+                                Foreground="{DynamicResource TropaSubtleTextBrush}"
+                                Text="{x:Static resx:ResUI.DashTunHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            x:Name="togEnableTun"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding StatusBarViewModel.EnableTun, Mode=TwoWay}"
+                            Theme="{DynamicResource SimpleToggleSwitch}" />
+                    </Grid>
+                </Border>
+
+                <!--  Routing  -->
+                <Border Grid.Column="2" Classes="TropaCard">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconTune}" Foreground="{DynamicResource TropaPrimaryBrush}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TropaTitleTextBrush}"
+                                    Text="{x:Static resx:ResUI.DashRouting}" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                Classes="IconButton"
+                                Command="{Binding RoutingSettingCmd}"
+                                ToolTip.Tip="{x:Static resx:ResUI.menuSettingsRouting}">
+                                <PathIcon Data="{StaticResource SemiIconEdit}" />
+                            </Button>
+                        </Grid>
+                        <ComboBox
+                            x:Name="cmbRoutings2"
+                            HorizontalAlignment="Stretch"
+                            DisplayMemberBinding="{CompiledBinding Remarks, x:DataType=entities:RoutingItem}"
+                            ItemsSource="{Binding StatusBarViewModel.RoutingItems}"
+                            SelectedItem="{Binding StatusBarViewModel.SelectedRouting, Mode=TwoWay}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!--  Live Traffic Speed Card  -->
+            <Border Classes="TropaCard">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="20">
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TropaTitleTextBrush}"
+                                Text="{x:Static resx:ResUI.DashTrafficTitle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Foreground="{DynamicResource TropaSubtleTextBrush}" Text="{Binding StatusBarViewModel.InboundDisplay}" />
+                                <TextBlock Foreground="{DynamicResource TropaSubtleTextBrush}" Text="{Binding StatusBarViewModel.InboundLanDisplay}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon
+                                    Width="14"
+                                    Height="14"
+                                    Data="{StaticResource IconSpeedDown}"
+                                    Foreground="{DynamicResource TropaCyanBrush}" />
+                                <TextBlock
+                                    Foreground="{DynamicResource TropaSubtleTextBrush}"
+                                    Text="{x:Static resx:ResUI.DashDownload}" />
+                            </StackPanel>
+                            <TextBlock
+                                FontSize="18"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TropaCyanBrush}"
+                                Text="{Binding StatusBarViewModel.ProxyDownDisplay}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon
+                                    Width="14"
+                                    Height="14"
+                                    Data="{StaticResource IconSpeedUp}"
+                                    Foreground="{DynamicResource TropaVioletBrush}" />
+                                <TextBlock
+                                    Foreground="{DynamicResource TropaSubtleTextBrush}"
+                                    Text="{x:Static resx:ResUI.DashUpload}" />
+                            </StackPanel>
+                            <TextBlock
+                                FontSize="18"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TropaVioletBrush}"
+                                Text="{Binding StatusBarViewModel.ProxyUpDisplay}" />
+                        </StackPanel>
+
+                        <Button
+                            Grid.Column="3"
+                            VerticalAlignment="Center"
+                            Classes="QuickAction"
+                            Command="{Binding StatusBarViewModel.CopyProxyCmdToClipboardCmd}"
+                            ToolTip.Tip="{x:Static resx:ResUI.menuCopyProxyCmdToClipboard}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{StaticResource SemiIconCopy}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.DashCopyEnv}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Border
+                        Background="{DynamicResource TropaCardAltBg}"
+                        BorderBrush="{DynamicResource TropaCardBorder}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="8,6">
+                        <controls:SpeedGraphControl
+                            x:Name="speedGraph"
+                            Height="135"
+                            DownloadFillBrush="{DynamicResource TropaGraphDownFill}"
+                            DownloadStrokeBrush="{DynamicResource TropaGraphDownStroke}"
+                            GridBrush="{DynamicResource TropaGraphGridBrush}"
+                            LabelBrush="{DynamicResource TropaSubtleTextBrush}"
+                            UploadFillBrush="{DynamicResource TropaGraphUpFill}"
+                            UploadStrokeBrush="{DynamicResource TropaGraphUpStroke}" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!--  Quick Actions Strip  -->
+            <Border Classes="TropaCard" Padding="14">
+                <StackPanel Spacing="10">
+                    <TextBlock
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TropaTitleTextBrush}"
+                        Text="{x:Static resx:ResUI.DashQuickActions}" />
+                    <UniformGrid Columns="4" Rows="1">
+                        <Button
+                            Margin="0,0,6,0"
+                            Classes="QuickAction"
+                            Command="{Binding AddServerViaClipboardCmd}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconClipboard}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuAddServerFromClipboard}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            x:Name="btnQuickScan"
+                            Margin="3,0"
+                            Classes="QuickAction"
+                            Command="{Binding AddServerViaScanCmd}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconQr}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuAddServerScanQr}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Margin="3,0"
+                            Classes="QuickAction"
+                            Command="{Binding SubUpdateCmd}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource SemiIconRefresh}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSubUpdate}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            Margin="6,0,0,0"
+                            Classes="QuickAction"
+                            Command="{Binding ReloadCmd}"
+                            IsEnabled="{Binding BlReloadEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource SemiIconBolt}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuReload}" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

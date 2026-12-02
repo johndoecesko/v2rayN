@@ -11,7 +11,8 @@
     Title="Tropa"
     Width="1200"
     Height="800"
-    MinWidth="600"
+    MinWidth="760"
+    MinHeight="560"
     x:DataType="vms:MainWindowViewModel"
     Design.DataContext="{x:Static dd:DesignData.MainWindow}"
     Icon="/Assets/NotifyIcon1.ico"
@@ -19,189 +20,204 @@
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <dialogHost:DialogHost CloseOnClickAway="True" DisableOpeningAnimation="True">
-        <DockPanel>
-            <DockPanel Margin="{StaticResource Margin8}" DockPanel.Dock="Top">
-                <ContentControl x:Name="conTheme" DockPanel.Dock="Right" />
-                <Button
-                    x:Name="btnConnection"
-                    Margin="{StaticResource MarginLr4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Left"
-                    ToolTip.Tip="{x:Static resx:ResUI.TbConnectionToggleTip}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Ellipse
-                            x:Name="dotConnected"
-                            Width="10"
-                            Height="10"
-                            VerticalAlignment="Center"
-                            Fill="#2E9D4A"
-                            IsVisible="False" />
-                        <Ellipse
-                            x:Name="dotDisconnected"
-                            Width="10"
-                            Height="10"
-                            VerticalAlignment="Center"
-                            Fill="Gray" />
-                        <TextBlock
-                            x:Name="txtConnectionState"
-                            VerticalAlignment="Center"
-                            FontWeight="Bold" />
-                        <TextBlock
-                            x:Name="txtConnectionSummary"
-                            MaxWidth="280"
-                            VerticalAlignment="Center"
-                            TextTrimming="CharacterEllipsis" />
-                        <TextBlock
-                            x:Name="txtConnectionInfo"
-                            MaxWidth="200"
-                            VerticalAlignment="Center"
-                            Opacity="0.7"
-                            TextTrimming="CharacterEllipsis" />
+        <Grid Background="{DynamicResource TropaWindowBg}" ColumnDefinitions="224,*">
+            <!--  Left Sidebar  -->
+            <Border
+                Grid.Column="0"
+                Background="{DynamicResource TropaSidebarBg}"
+                BorderBrush="{DynamicResource TropaCardBorder}"
+                BorderThickness="0,0,1,0"
+                Padding="14,16">
+                <DockPanel>
+                    <!--  Brand Header  -->
+                    <StackPanel
+                        Margin="4,0,4,18"
+                        DockPanel.Dock="Top"
+                        Orientation="Horizontal"
+                        Spacing="12">
+                        <Viewbox Width="34" Height="34">
+                            <Canvas Width="228" Height="228">
+                                <Path
+                                    Data="M 162.67,85.00 L 148.33,85.00 L 125.33,89.00 L 88.33,100.00 L 73.33,107.00 L 67.00,114.33 L 67.00,123.33 L 73.33,129.67 L 101.33,141.67 L 106.00,145.33 L 108.00,150.67 L 103.33,158.00 L 53.33,183.00 L 44.00,189.33 L 86.33,213.67 L 99.33,215.67 L 108.33,212.67 L 156.33,183.67 L 161.67,178.33 L 168.67,165.33 L 168.67,152.33 L 165.67,145.33 L 153.33,134.00 L 115.33,118.00 L 111.67,114.33 L 111.67,109.33 L 116.33,104.67 L 124.33,100.67 L 159.33,87.67 Z"
+                                    Fill="{DynamicResource TropaBrandGradientBrush}" />
+                                <Path
+                                    Data="M 17.00,66.33 L 15.00,74.33 L 16.00,129.67 L 22.67,110.33 L 29.67,100.33 L 37.33,93.67 L 111.33,55.67 L 121.33,54.67 L 163.33,74.67 L 167.00,78.33 L 168.00,83.33 L 164.33,89.00 L 147.33,96.00 L 145.00,98.33 L 167.33,107.67 L 187.33,118.67 L 196.00,126.33 L 203.00,137.33 L 206.00,147.33 L 206.00,156.67 L 210.67,150.33 L 212.67,142.33 L 212.67,73.33 L 207.67,60.33 L 201.33,54.00 L 125.33,13.00 L 110.33,12.00 L 104.33,14.00 L 27.33,54.00 L 21.00,59.33 Z"
+                                    Fill="{DynamicResource TropaBrandGradientBrush}" />
+                            </Canvas>
+                        </Viewbox>
+                        <StackPanel VerticalAlignment="Center" Spacing="1">
+                            <TextBlock
+                                FontSize="17"
+                                FontWeight="Bold"
+                                Foreground="{DynamicResource TropaTitleTextBrush}"
+                                LetterSpacing="2.5"
+                                Text="TROPA" />
+                            <TextBlock
+                                x:Name="txtBrandVersion"
+                                FontSize="11"
+                                Foreground="{DynamicResource TropaSubtleTextBrush}" />
+                        </StackPanel>
                     </StackPanel>
-                </Button>
-                <Menu Margin="{StaticResource Margin4}">
-                    <MenuItem Header="{x:Static resx:ResUI.menuServers}">
-                        <MenuItem
-                            x:Name="menuAddServerViaClipboard"
-                            Header="{x:Static resx:ResUI.menuAddServerFromClipboard}"
-                            InputGesture="Ctrl+V" />
-                        <MenuItem
-                            x:Name="menuAddServerViaScan"
-                            Header="{x:Static resx:ResUI.menuAddServerScanQr}"
-                            InputGesture="Ctrl+S" />
-                        <MenuItem x:Name="menuAddServerViaImage" Header="{x:Static resx:ResUI.menuAddServerFromFile}" />
-                        <Separator />
-                        <MenuItem Header="{x:Static resx:ResUI.menuAddServerManual}">
-                            <MenuItem x:Name="menuAddVlessServer" Header="{x:Static resx:ResUI.menuAddVlessServer}" />
-                            <MenuItem x:Name="menuAddVmessServer" Header="{x:Static resx:ResUI.menuAddVmessServer}" />
-                            <MenuItem x:Name="menuAddTrojanServer" Header="{x:Static resx:ResUI.menuAddTrojanServer}" />
-                            <MenuItem x:Name="menuAddShadowsocksServer" Header="{x:Static resx:ResUI.menuAddShadowsocksServer}" />
-                            <Separator />
-                            <MenuItem x:Name="menuAddHysteria2Server" Header="{x:Static resx:ResUI.menuAddHysteria2Server}" />
-                            <MenuItem x:Name="menuAddTuicServer" Header="{x:Static resx:ResUI.menuAddTuicServer}" />
-                            <MenuItem x:Name="menuAddAnytlsServer" Header="{x:Static resx:ResUI.menuAddAnytlsServer}" />
-                            <MenuItem x:Name="menuAddNaiveServer" Header="{x:Static resx:ResUI.menuAddNaiveServer}" />
-                            <MenuItem x:Name="menuAddWireguardServer" Header="{x:Static resx:ResUI.menuAddWireguardServer}" />
-                            <MenuItem x:Name="menuAddMasqueServer" Header="{x:Static resx:ResUI.menuAddMasqueServer}" />
-                            <Separator />
-                            <MenuItem x:Name="menuAddSocksServer" Header="{x:Static resx:ResUI.menuAddSocksServer}" />
-                            <MenuItem x:Name="menuAddHttpServer" Header="{x:Static resx:ResUI.menuAddHttpServer}" />
-                        </MenuItem>
-                        <MenuItem Header="{x:Static resx:ResUI.menuAddServerAdvanced}">
-                            <MenuItem x:Name="menuAddCustomServer" Header="{x:Static resx:ResUI.menuAddCustomServer}" />
-                            <MenuItem x:Name="menuAddPolicyGroupServer" Header="{x:Static resx:ResUI.menuAddPolicyGroupServer}" />
-                            <MenuItem x:Name="menuAddProxyChainServer" Header="{x:Static resx:ResUI.menuAddProxyChainServer}" />
-                            <MenuItem x:Name="menuAddCustomOutboundServer" Header="{x:Static resx:ResUI.menuAddCustomOutboundServer}" />
-                        </MenuItem>
-                    </MenuItem>
 
-                    <MenuItem Header="{x:Static resx:ResUI.menuSubscriptions}">
-                        <MenuItem x:Name="menuSubUpdate" Header="{x:Static resx:ResUI.menuSubUpdateAll}" />
-                        <MenuItem x:Name="menuSubUpdateViaProxy" Header="{x:Static resx:ResUI.menuSubUpdateAllViaProxy}" />
-                        <MenuItem x:Name="menuSubGroupUpdate" Header="{x:Static resx:ResUI.menuSubGroupUpdateCurrent}" />
-                        <MenuItem x:Name="menuSubGroupUpdateViaProxy" Header="{x:Static resx:ResUI.menuSubGroupUpdateCurrentViaProxy}" />
-                        <Separator />
-                        <MenuItem x:Name="menuSubAddNew" Header="{x:Static resx:ResUI.menuSubAddNew}" />
-                        <MenuItem x:Name="menuSubSetting" Header="{x:Static resx:ResUI.menuSubManage}" />
-                    </MenuItem>
+                    <!--  Bottom Sidebar Footer  -->
+                    <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+                        <Button
+                            x:Name="btnNewUpdate"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Background="{DynamicResource TropaAmberSoftBrush}"
+                            BorderBrush="{DynamicResource TropaAmberBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            IsVisible="False"
+                            Padding="10,8"
+                            Theme="{DynamicResource BorderlessButton}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconUpdate}" Foreground="{DynamicResource TropaAmberBrush}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TropaAmberBrush}"
+                                    Text="{x:Static resx:ResUI.menuNewUpdate}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Button>
 
-                    <MenuItem Header="{x:Static resx:ResUI.menuSetting}">
-                        <MenuItem x:Name="menuOptionSetting" Header="{x:Static resx:ResUI.menuSettingsGeneral}" />
-                        <MenuItem x:Name="menuRoutingSetting" Header="{x:Static resx:ResUI.menuSettingsRouting}" />
-                        <MenuItem x:Name="menuDNSSetting" Header="{x:Static resx:ResUI.menuSettingsDns}" />
-                        <MenuItem x:Name="menuRegionalPresetsRussia" Header="{x:Static resx:ResUI.menuUpdateRuRules}" />
-                        <MenuItem x:Name="menuBackupAndRestore" Header="{x:Static resx:ResUI.menuSettingsBackup}" />
-                        <Separator />
-                        <MenuItem Header="{x:Static resx:ResUI.menuAdvancedSettings}">
-                            <MenuItem x:Name="menuFullConfigTemplate" Header="{x:Static resx:ResUI.menuFullConfigTemplate}" />
-                            <MenuItem
-                                x:Name="menuGlobalHotkeySetting"
-                                Header="{x:Static resx:ResUI.menuGlobalHotkeySetting}"
-                                IsVisible="{Binding BlIsWindows}" />
-                            <Separator />
-                            <MenuItem
-                                x:Name="menuRebootAsAdmin"
-                                Header="{x:Static resx:ResUI.menuRebootAsAdmin}"
-                                IsVisible="{Binding BlIsWindows}" />
-                            <MenuItem
-                                x:Name="menuSettingsSetUWP"
-                                Header="{x:Static resx:ResUI.TbSettingsSetUWP}"
-                                IsVisible="{Binding BlIsWindows}" />
-                            <MenuItem x:Name="menuClearServerStatistics" Header="{x:Static resx:ResUI.menuClearServerStatistics}" />
-                            <!--  Regional presets other than Russia are hidden in this fork; kept for the existing command bindings.  -->
-                            <MenuItem
-                                x:Name="menuRegionalPresetsDefault"
-                                Header="{x:Static resx:ResUI.menuRegionalPresetsDefault}"
-                                IsVisible="False" />
-                            <MenuItem
-                                x:Name="menuRegionalPresetsIran"
-                                Header="{x:Static resx:ResUI.menuRegionalPresetsIran}"
-                                IsVisible="False" />
-                        </MenuItem>
-                    </MenuItem>
+                        <Button
+                            x:Name="btnSidebarConnection"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            Background="{DynamicResource TropaCardAltBg}"
+                            BorderBrush="{DynamicResource TropaCardBorder}"
+                            BorderThickness="1"
+                            Command="{Binding ToggleConnectionCmd}"
+                            CornerRadius="10"
+                            Padding="10,9"
+                            Theme="{DynamicResource BorderlessButton}"
+                            ToolTip.Tip="{x:Static resx:ResUI.TbConnectionToggleTip}">
+                            <StackPanel Spacing="3">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Ellipse
+                                        x:Name="dotConnected"
+                                        Width="8"
+                                        Height="8"
+                                        VerticalAlignment="Center"
+                                        Fill="{DynamicResource TropaSuccessBrush}"
+                                        IsVisible="False" />
+                                    <Ellipse
+                                        x:Name="dotDisconnected"
+                                        Width="8"
+                                        Height="8"
+                                        VerticalAlignment="Center"
+                                        Fill="{DynamicResource TropaSubtleTextBrush}" />
+                                    <TextBlock
+                                        x:Name="txtConnectionState"
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource TropaTitleTextBrush}"
+                                        Text="{Binding StatusBarViewModel.ConnectionStateDisplay}" />
+                                </StackPanel>
+                                <TextBlock
+                                    x:Name="txtConnectionSummary"
+                                    FontSize="11.5"
+                                    Foreground="{DynamicResource TropaSubtleTextBrush}"
+                                    Text="{Binding StatusBarViewModel.ConnectionSummaryDisplay}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Button>
 
-                    <MenuItem x:Name="menuHelp" Header="{x:Static resx:ResUI.menuHelp}">
-                        <MenuItem x:Name="menuCheckUpdate" Header="{x:Static resx:ResUI.menuCheckUpdate}" />
-                        <MenuItem x:Name="menuSetupGuide" Header="{x:Static resx:ResUI.menuSetupGuide}" />
-                        <MenuItem x:Name="menuOpenTheFileLocation" Header="{x:Static resx:ResUI.menuOpenProgramFolder}" />
-                        <MenuItem x:Name="menuAbout" Header="{x:Static resx:ResUI.menuAbout}" />
-                        <Separator />
-                        <MenuItem x:Name="menuCoreWebsites" Header="{x:Static resx:ResUI.menuCoreWebsites}" />
-                    </MenuItem>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                            <Button
+                                x:Name="btnQuickTheme"
+                                Grid.Column="0"
+                                Classes="NavItem"
+                                Padding="10,8"
+                                ToolTip.Tip="{x:Static resx:ResUI.SettingsThemeQuickToggle}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Width="15" Height="15" Data="{StaticResource IconSunMoon}" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="12"
+                                        Text="{x:Static resx:ResUI.TbSettingsTheme}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
 
-                    <MenuItem Header="⋮" ToolTip.Tip="{x:Static resx:ResUI.menuMore}">
-                        <MenuItem
-                            x:Name="menuReload"
-                            Header="{x:Static resx:ResUI.menuReload}"
-                            InputGesture="F5" />
-                        <MenuItem x:Name="menuClose" Header="{x:Static resx:ResUI.menuExit}" />
-                    </MenuItem>
-                </Menu>
+                            <Button
+                                x:Name="btnExit"
+                                Grid.Column="1"
+                                Classes="NavItem"
+                                Padding="10,8"
+                                ToolTip.Tip="{x:Static resx:ResUI.menuExit}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <PathIcon Width="15" Height="15" Data="{StaticResource IconExit}" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="12"
+                                        Text="{x:Static resx:ResUI.menuExit}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
 
-                <Button
-                    x:Name="btnNewUpdate"
-                    Margin="{StaticResource MarginLr8}"
-                    HorizontalAlignment="Left"
-                    Content="{x:Static resx:ResUI.menuNewUpdate}"
-                    IsVisible="False" />
-            </DockPanel>
+                    <!--  Navigation Items  -->
+                    <StackPanel Spacing="4">
+                        <Button x:Name="navDashboard" Classes="NavItem Active">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{StaticResource IconDashboard}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.NavDashboard}" />
+                            </StackPanel>
+                        </Button>
 
-            <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
+                        <Button x:Name="navServers" Classes="NavItem">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{StaticResource IconServers}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.NavServers}" />
+                            </StackPanel>
+                        </Button>
 
-            <Grid
-                x:Name="gridMain"
-                ColumnDefinitions="1*,10,1*"
-                IsVisible="False">
-                <ContentControl x:Name="tabProfiles" Grid.Column="0" />
-                <GridSplitter
-                    x:Name="gridSplitter"
-                    Grid.Column="1"
-                    HorizontalAlignment="Stretch" />
-                <DockPanel x:Name="tabDockPanel" Grid.Column="2">
-                    <TabStrip
-                        x:Name="tabStripH"
-                        Margin="{StaticResource MarginLr8}"
-                        DockPanel.Dock="Top">
-                        <TabStrip.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </TabStrip.ItemsPanel>
-                    </TabStrip>
-                    <TabStrip
-                        x:Name="tabStripV"
-                        Margin="{StaticResource MarginLr8}"
-                        DockPanel.Dock="Left"
-                        IsVisible="False">
-                        <TabStrip.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Vertical" />
-                            </ItemsPanelTemplate>
-                        </TabStrip.ItemsPanel>
-                    </TabStrip>
-                    <ContentControl x:Name="tabContent" />
+                        <Button
+                            x:Name="navProxies"
+                            Classes="NavItem"
+                            IsVisible="{Binding ShowClashUI}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{StaticResource IconProxies}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.NavProxies}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button
+                            x:Name="navConnections"
+                            Classes="NavItem"
+                            IsVisible="{Binding ShowClashUI}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{StaticResource IconConnections}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.NavConnections}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="navLogs" Classes="NavItem">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{StaticResource IconLogs}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.NavLogs}" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button x:Name="navSettings" Classes="NavItem">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <PathIcon Data="{StaticResource IconSettings}" />
+                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.NavSettings}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </DockPanel>
-            </Grid>
-        </DockPanel>
+            </Border>
+
+            <!--  Main Content Area + Status Bar  -->
+            <DockPanel Grid.Column="1">
+                <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
+                <ContentControl x:Name="contentMain" Margin="16,16,16,10" />
+            </DockPanel>
+        </Grid>
     </dialogHost:DialogHost>
 </Window>

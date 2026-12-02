@@ -1,0 +1,212 @@
+<UserControl
+    x:Class="v2rayN.Desktop.Views.SettingsHubView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
+    xmlns:dto="clr-namespace:ServiceLib.Models.Dto;assembly=ServiceLib"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    d:DesignHeight="760"
+    d:DesignWidth="920"
+    x:DataType="vms:MainWindowViewModel"
+    Design.DataContext="{x:Static dd:DesignData.MainWindow}"
+    mc:Ignorable="d">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14">
+            <!--  Appearance Card  -->
+            <Border Classes="TropaCard">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconSunMoon}" Foreground="{DynamicResource TropaPrimaryBrush}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TropaTitleTextBrush}"
+                            Text="{x:Static resx:ResUI.SettingsAppearance}" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <TextBlock Foreground="{DynamicResource TropaSubtleTextBrush}" Text="{x:Static resx:ResUI.TbSettingsTheme}" />
+                            <ComboBox x:Name="cmbCurrentTheme" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Foreground="{DynamicResource TropaSubtleTextBrush}" Text="{x:Static resx:ResUI.TbSettingsFontSize}" />
+                            <ComboBox x:Name="cmbCurrentFontSize" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock Foreground="{DynamicResource TropaSubtleTextBrush}" Text="{x:Static resx:ResUI.TbSettingsLanguage}" />
+                            <ComboBox
+                                x:Name="cmbCurrentLanguage"
+                                HorizontalAlignment="Stretch"
+                                DisplayMemberBinding="{CompiledBinding Display, x:DataType=dto:LanguageOption}"
+                                SelectedValueBinding="{CompiledBinding Value, x:DataType=dto:LanguageOption}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!--  Network & Routing Card  -->
+            <Border Classes="TropaCard">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconTune}" Foreground="{DynamicResource TropaPrimaryBrush}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TropaTitleTextBrush}"
+                            Text="{x:Static resx:ResUI.SettingsNetwork}" />
+                    </StackPanel>
+
+                    <Grid
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="10"
+                        RowDefinitions="Auto,Auto,Auto"
+                        RowSpacing="10">
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Classes="QuickAction"
+                            Command="{Binding OptionSettingCmd}"
+                            Content="{x:Static resx:ResUI.menuSettingsGeneral}" />
+                        <Button
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Classes="QuickAction"
+                            Command="{Binding RoutingSettingCmd}"
+                            Content="{x:Static resx:ResUI.menuSettingsRouting}" />
+
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Classes="QuickAction"
+                            Command="{Binding DNSSettingCmd}"
+                            Content="{x:Static resx:ResUI.menuSettingsDns}" />
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Classes="QuickAction"
+                            Command="{Binding RegionalPresetRussiaCmd}"
+                            Content="{x:Static resx:ResUI.menuUpdateRuRules}" />
+
+                        <Button
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Classes="QuickAction"
+                            Command="{Binding SubSettingCmd}"
+                            Content="{x:Static resx:ResUI.menuSubManage}" />
+                        <Button
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Classes="QuickAction"
+                            Command="{Binding FullConfigTemplateCmd}"
+                            Content="{x:Static resx:ResUI.menuFullConfigTemplate}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!--  System & Maintenance Card  -->
+            <Border Classes="TropaCard">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon Data="{StaticResource IconSettings}" Foreground="{DynamicResource TropaPrimaryBrush}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TropaTitleTextBrush}"
+                            Text="{x:Static resx:ResUI.SettingsSystem}" />
+                    </StackPanel>
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            x:Name="btnBackupAndRestore"
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Content="{x:Static resx:ResUI.menuSettingsBackup}" />
+                        <Button
+                            x:Name="btnCheckUpdate"
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Content="{x:Static resx:ResUI.menuCheckUpdate}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Command="{Binding GlobalHotkeySettingCmd}"
+                            Content="{x:Static resx:ResUI.menuGlobalHotkeySetting}"
+                            IsVisible="{Binding BlIsWindows}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Command="{Binding RebootAsAdminCmd}"
+                            Content="{x:Static resx:ResUI.menuRebootAsAdmin}"
+                            IsVisible="{Binding BlIsWindows}" />
+                        <Button
+                            x:Name="btnSettingsSetUWP"
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Content="{x:Static resx:ResUI.TbSettingsSetUWP}"
+                            IsVisible="{Binding BlIsWindows}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Command="{Binding OpenTheFileLocationCmd}"
+                            Content="{x:Static resx:ResUI.menuOpenProgramFolder}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Command="{Binding ClearServerStatisticsCmd}"
+                            Content="{x:Static resx:ResUI.menuClearServerStatistics}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!--  Help & Resources Card  -->
+            <Border Classes="TropaCard">
+                <StackPanel Spacing="12">
+                    <TextBlock
+                        FontSize="15"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TropaTitleTextBrush}"
+                        Text="{x:Static resx:ResUI.SettingsHelp}" />
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Command="{Binding OpenSetupGuideCmd}"
+                            Content="{x:Static resx:ResUI.menuSetupGuide}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Classes="QuickAction"
+                            Command="{Binding OpenAboutCmd}"
+                            Content="{x:Static resx:ResUI.menuAbout}" />
+                    </WrapPanel>
+
+                    <TextBlock
+                        Foreground="{DynamicResource TropaSubtleTextBrush}"
+                        Text="{x:Static resx:ResUI.menuCoreWebsites}" />
+                    <WrapPanel x:Name="pnlCoreWebsites" Orientation="Horizontal" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
