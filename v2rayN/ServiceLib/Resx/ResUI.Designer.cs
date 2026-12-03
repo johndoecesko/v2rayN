@@ -6182,5 +6182,14 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("BtnAddServer", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Update subscriptions 的本地化字符串。
+        /// </summary>
+        public static string DashUpdateSubs {
+            get {
+                return ResourceManager.GetString("DashUpdateSubs", resourceCulture);
+            }
+        }
     }
 }

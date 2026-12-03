@@ -16,6 +16,11 @@ public partial class StatusBarViewModel : MyReactiveObject
     public EventChannel<RxVoid> AddServerViaClipboardRequested { get; } = new();
     public EventChannel<ServerSpeedItem> SpeedSampleReceived { get; } = new();
 
+    private const int MaxSpeedHistorySamples = 60;
+    private readonly Queue<(long DownKbps, long UpKbps)> _speedHistory = new(MaxSpeedHistorySamples);
+
+    public IReadOnlyList<(long DownKbps, long UpKbps)> GetSpeedHistory() => _speedHistory.ToArray();
+
     #region ObservableCollection
 
     public BulkObservableCollection<RoutingItem> RoutingItems { get; } = [];
@@ -650,6 +655,13 @@ public partial class StatusBarViewModel : MyReactiveObject
         ProxyDownDisplay = $"{Utils.HumanFy(update.ProxyDown)}/s";
         DirectUpDisplay = $"{Utils.HumanFy(update.DirectUp)}/s";
         DirectDownDisplay = $"{Utils.HumanFy(update.DirectDown)}/s";
+
+        if (_speedHistory.Count >= MaxSpeedHistorySamples)
+        {
+            _speedHistory.Dequeue();
+        }
+        _speedHistory.Enqueue((Math.Max(0, update.ProxyDown), Math.Max(0, update.ProxyUp)));
+
         SpeedSampleReceived.Publish(update);
 
         if (!_config.GuiItem.DisplayRealTimeSpeed)

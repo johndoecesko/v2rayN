@@ -13,7 +13,7 @@ public static class ForkMigrations
     /// Latest migration step. Bump it and add a step to <see cref="MigrateAsync"/> when
     /// a new one-time migration is needed.
     /// </summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public const string ChromeFingerprint = "chrome";
     public const string ChromeUserAgent = "chrome";
@@ -42,6 +42,8 @@ public static class ForkMigrations
     {
         config.RoutingBasicItem ??= new RoutingBasicItem();
         SetRegionalPresetSources(config.RoutingBasicItem, EPresetType.Russia);
+        config.GuiItem ??= new GUIItem();
+        config.GuiItem.DisplayRealTimeSpeed = true;
     }
 
     /// <summary>
@@ -113,6 +115,13 @@ public static class ForkMigrations
             // Step 2: drop the upstream China whitelist/blacklist presets and rename Global.
             // Fresh databases are empty here and get only RU + Global from InitBuiltinRouting.
             await CleanupBuiltinRoutingAsync(loadRoutingItems, addRuRoutingItem, removeRoutingItem, saveRoutingItem, setDefaultRouting);
+        }
+
+        if (fromVersion < 3)
+        {
+            // Step 3: enable real-time speed telemetry once so the Tropa live dashboard graph works out of the box.
+            config.GuiItem ??= new GUIItem();
+            config.GuiItem.DisplayRealTimeSpeed = true;
         }
 
         config.RoutingBasicItem.ForkMigrationVersion = CurrentVersion;

@@ -81,6 +81,31 @@ public class StatusBarViewModelTests
         await vm.ProxyDownDisplay.Should().BeEqualTo($"{Utils.HumanFy(0)}/s");
     }
 
+    [Test]
+    public async Task UpdateStatistics_RecordsRollingSpeedHistoryCappedAtSixty()
+    {
+        var config = CoreConfigTestFactory.CreateConfig();
+        CoreConfigTestFactory.BindAppManagerConfig(config);
+
+        var vm = new StatusBarViewModel(runInit: false);
+
+        for (var i = 1; i <= 65; i++)
+        {
+            await vm.UpdateStatistics(new ServerSpeedItem
+            {
+                ProxyDown = i * 10,
+                ProxyUp = i,
+            });
+        }
+
+        var history = vm.GetSpeedHistory();
+        await history.Count.Should().BeEqualTo(60);
+        await history[0].DownKbps.Should().BeEqualTo(60);
+        await history[0].UpKbps.Should().BeEqualTo(6);
+        await history[^1].DownKbps.Should().BeEqualTo(650);
+        await history[^1].UpKbps.Should().BeEqualTo(65);
+    }
+
     private sealed class ActionObserver(Action<ServerSpeedItem> onNext) : IObserver<ServerSpeedItem>
     {
         public void OnCompleted() { }

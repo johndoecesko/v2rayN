@@ -23,7 +23,7 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
                 return;
             }
 
-            speedGraph.PushSample(ViewModel.StatusBarViewModel.ProxyDownBps, ViewModel.StatusBarViewModel.ProxyUpBps);
+            speedGraph.SetSamples(ViewModel.StatusBarViewModel.GetSpeedHistory());
 
             this.WhenAnyValue(v => v.ViewModel!.StatusBarViewModel.BlConnected)
                 .ObserveOn(RxSchedulers.MainThreadScheduler)

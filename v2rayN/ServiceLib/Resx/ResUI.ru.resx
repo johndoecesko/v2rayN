@@ -2160,4 +2160,7 @@
   <data name="BtnAddServer" xml:space="preserve">
     <value>Добавить сервер</value>
   </data>
+  <data name="DashUpdateSubs" xml:space="preserve">
+    <value>Обновить подписки</value>
+  </data>
 </root>

@@ -9,7 +9,7 @@ namespace v2rayN.Desktop.Controls;
 public sealed class SpeedGraphControl : Control
 {
     private const int MaxSamples = 60;
-    private const long MinScaleBps = 16 * 1024;
+    private const long MinScaleKbps = 16;
 
     private readonly List<(long DownBps, long UpBps)> _samples = new(MaxSamples);
 
@@ -90,6 +90,16 @@ public sealed class SpeedGraphControl : Control
         InvalidateVisual();
     }
 
+    public void SetSamples(IEnumerable<(long DownKbps, long UpKbps)> samples)
+    {
+        _samples.Clear();
+        foreach (var (downKbps, upKbps) in samples.TakeLast(MaxSamples))
+        {
+            _samples.Add((Math.Max(0, downKbps), Math.Max(0, upKbps)));
+        }
+        InvalidateVisual();
+    }
+
     public void ClearSamples()
     {
         _samples.Clear();
@@ -119,20 +129,20 @@ public sealed class SpeedGraphControl : Control
             context.DrawLine(gridPen, new Point(0, y), new Point(width, y));
         }
 
-        long maxBps = MinScaleBps;
+        long maxKbps = MinScaleKbps;
         for (var i = 0; i < _samples.Count; i++)
         {
-            if (_samples[i].DownBps > maxBps)
+            if (_samples[i].DownBps > maxKbps)
             {
-                maxBps = _samples[i].DownBps;
+                maxKbps = _samples[i].DownBps;
             }
-            if (_samples[i].UpBps > maxBps)
+            if (_samples[i].UpBps > maxKbps)
             {
-                maxBps = _samples[i].UpBps;
+                maxKbps = _samples[i].UpBps;
             }
         }
 
-        var peakLabel = $"{Utils.HumanFy(maxBps)}/s";
+        var peakLabel = $"{Utils.HumanFy(maxKbps)}/s";
         var labelBrush = LabelBrush ?? new SolidColorBrush(Color.FromArgb(180, 120, 124, 145));
         var formatted = new FormattedText(
             peakLabel,
@@ -153,7 +163,7 @@ public sealed class SpeedGraphControl : Control
             width,
             padTop,
             plotHeight,
-            maxBps,
+            maxKbps,
             useUpload: true,
             UploadStrokeBrush ?? new SolidColorBrush(Color.Parse("#BA7517")),
             UploadFillBrush ?? new SolidColorBrush(Color.FromArgb(36, 186, 117, 23)));
@@ -163,7 +173,7 @@ public sealed class SpeedGraphControl : Control
             width,
             padTop,
             plotHeight,
-            maxBps,
+            maxKbps,
             useUpload: false,
             DownloadStrokeBrush ?? new SolidColorBrush(Color.Parse("#534AB7")),
             DownloadFillBrush ?? new SolidColorBrush(Color.FromArgb(46, 83, 74, 183)));

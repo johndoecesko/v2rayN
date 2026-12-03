@@ -346,7 +346,10 @@
                             Command="{Binding AddServerViaClipboardCmd}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <PathIcon Data="{StaticResource IconClipboard}" />
-                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuAddServerFromClipboard}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Text="{x:Static resx:ResUI.menuAddServerFromClipboard}"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Button>
 
@@ -357,17 +360,24 @@
                             Command="{Binding AddServerViaScanCmd}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <PathIcon Data="{StaticResource IconQr}" />
-                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuAddServerScanQr}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Text="{x:Static resx:ResUI.menuAddServerScanQr}"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Button>
 
                         <Button
                             Margin="3,0"
                             Classes="QuickAction"
-                            Command="{Binding SubUpdateCmd}">
+                            Command="{Binding SubUpdateCmd}"
+                            ToolTip.Tip="{x:Static resx:ResUI.menuSubUpdate}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <PathIcon Data="{StaticResource SemiIconRefresh}" />
-                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSubUpdate}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Text="{x:Static resx:ResUI.DashUpdateSubs}"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Button>
 
@@ -378,7 +388,10 @@
                             IsEnabled="{Binding BlReloadEnabled}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <PathIcon Data="{StaticResource SemiIconBolt}" />
-                                <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuReload}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Text="{x:Static resx:ResUI.menuReload}"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Button>
                     </UniformGrid>

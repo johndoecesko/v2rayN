@@ -15,6 +15,7 @@ public class ForkMigrationsTests
         await config.RoutingBasicItem.GeoSourceUrl.Should().BeEqualTo(Global.GeoFilesSources[1]);
         await config.RoutingBasicItem.SrsSourceUrl.Should().BeEqualTo(Global.SingboxRulesetSources[1]);
         await config.RoutingBasicItem.RouteRulesTemplateSourceUrl.Should().BeEqualTo(Global.RoutingRulesSources[1]);
+        await config.GuiItem.DisplayRealTimeSpeed.Should().BeTrue();
         // First run still goes through the one-time migration (it is idempotent for new configs).
         await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(0);
     }
@@ -129,7 +130,7 @@ public class ForkMigrationsTests
         var changed = await store.MigrateAsync(config);
 
         await changed.Should().BeTrue();
-        await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(2);
+        await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(ForkMigrations.CurrentVersion);
         await store.RemovedIds.SequenceEqual(new[] { "white", "black" }).Should().BeTrue();
         await store.SavedIds.SequenceEqual(new[] { "global" }).Should().BeTrue();
         await store.DefaultedIds.Should().HaveCount(0);
@@ -197,6 +198,27 @@ public class ForkMigrationsTests
 
         await changedAgain.Should().BeFalse();
         await store.AddedSorts.Should().HaveCount(1);
+    }
+
+    [Test]
+    public async Task MigrateAsync_Step3_EnablesRealTimeSpeedOnce()
+    {
+        var config = CreateMigratedConfig(version: 2);
+        config.GuiItem = new GUIItem { DisplayRealTimeSpeed = false };
+        var store = new FakeRoutingStore();
+
+        var changed = await store.MigrateAsync(config);
+
+        await changed.Should().BeTrue();
+        await config.GuiItem.DisplayRealTimeSpeed.Should().BeTrue();
+        await config.RoutingBasicItem.ForkMigrationVersion.Should().BeEqualTo(ForkMigrations.CurrentVersion);
+
+        // User turns real-time speed off afterwards: future runs must preserve that choice.
+        config.GuiItem.DisplayRealTimeSpeed = false;
+        var changedAgain = await store.MigrateAsync(config);
+
+        await changedAgain.Should().BeFalse();
+        await config.GuiItem.DisplayRealTimeSpeed.Should().BeFalse();
     }
 
     [Test]

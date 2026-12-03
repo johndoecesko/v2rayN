@@ -2160,4 +2160,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="BtnAddServer" xml:space="preserve">
     <value>Add server</value>
   </data>
+  <data name="DashUpdateSubs" xml:space="preserve">
+    <value>Update subscriptions</value>
+  </data>
 </root>
