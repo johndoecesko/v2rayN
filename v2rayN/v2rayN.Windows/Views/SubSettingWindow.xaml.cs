@@ -27,6 +27,7 @@ public partial class SubSettingWindow
             this.BindCommand(ViewModel, vm => vm.SubDeleteCmd, v => v.menuSubDelete2).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SubEditCmd, v => v.menuSubEdit2).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SubShareCmd, v => v.menuSubShare2).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.SubSupportCmd, v => v.menuSubSupport2).DisposeWith(disposables);
 
             ViewModel.ShowYesNoInteraction.RegisterHandler(interaction =>
             {

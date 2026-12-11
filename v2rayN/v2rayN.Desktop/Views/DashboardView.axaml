@@ -98,6 +98,31 @@
                                     Foreground="{DynamicResource TropaPrimaryBrush}"
                                     Text="{Binding StatusBarViewModel.ActiveRoutingName}" />
                             </Border>
+                            <!--  Subscription traffic / expiry chip (provider metadata of the active server)  -->
+                            <Border
+                                Classes="SubChip"
+                                Classes.SubWarning="{Binding StatusBarViewModel.ActiveSubscriptionWarning}"
+                                CornerRadius="999"
+                                IsVisible="{Binding StatusBarViewModel.ActiveSubscriptionDisplay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Padding="10,4"
+                                ToolTip.Tip="{Binding StatusBarViewModel.ActiveSubscriptionToolTip}">
+                                <Border.Styles>
+                                    <Style Selector="Border.SubChip">
+                                        <Setter Property="Background" Value="{DynamicResource TropaNeutralSoftBrush}" />
+                                    </Style>
+                                    <Style Selector="Border.SubChip > TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource TropaSubtleTextBrush}" />
+                                    </Style>
+                                    <Style Selector="Border.SubChip.SubWarning">
+                                        <Setter Property="Background" Value="{DynamicResource TropaAmberSoftBrush}" />
+                                    </Style>
+                                    <Style Selector="Border.SubChip.SubWarning > TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource TropaAmberBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </Style>
+                                </Border.Styles>
+                                <TextBlock Text="{Binding StatusBarViewModel.ActiveSubscriptionDisplay}" />
+                            </Border>
                         </StackPanel>
 
                         <Border

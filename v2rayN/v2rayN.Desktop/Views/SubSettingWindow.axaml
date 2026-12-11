@@ -50,6 +50,7 @@
                         <MenuItem x:Name="menuSubDelete2" Header="{x:Static resx:ResUI.menuSubDelete}" />
                         <MenuItem x:Name="menuSubEdit2" Header="{x:Static resx:ResUI.menuSubEdit}" />
                         <MenuItem x:Name="menuSubShare2" Header="{x:Static resx:ResUI.menuSubShare}" />
+                        <MenuItem x:Name="menuSubSupport2" Header="{x:Static resx:ResUI.menuSubSupport}" />
                         <Separator />
                         <MenuItem Header="{x:Static resx:ResUI.menuMoveTo}">
                             <MenuItem x:Name="menuMoveTop" Header="{x:Static resx:ResUI.menuMoveTop}" />
@@ -70,6 +71,26 @@
                         Binding="{Binding Url}"
                         Header="{x:Static resx:ResUI.LvUrl}"
                         IsReadOnly="True" />
+                    <DataGridTemplateColumn Width="260" Header="{x:Static resx:ResUI.LvSubUsage}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Panel Margin="{StaticResource MarginLr8}" VerticalAlignment="Center">
+                                    <TextBlock
+                                        IsVisible="{Binding !IsUsageWarning}"
+                                        Text="{Binding UsageDisplay}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding UsageDisplay}" />
+                                    <TextBlock
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource TropaAmberBrush}"
+                                        IsVisible="{Binding IsUsageWarning}"
+                                        Text="{Binding UsageDisplay}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding UsageDisplay}" />
+                                </Panel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridCheckBoxColumn
                         Width="100"
                         Binding="{Binding Enabled}"

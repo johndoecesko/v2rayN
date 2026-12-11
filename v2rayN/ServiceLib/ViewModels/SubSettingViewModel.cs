@@ -16,6 +16,7 @@ public partial class SubSettingViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> SubDeleteCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> SubEditCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> SubShareCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> SubSupportCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveTopCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveUpCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveDownCmd { get; }
@@ -46,6 +47,14 @@ public partial class SubSettingViewModel : MyReactiveObject
         {
             await ShareSubInteraction.HandleSafe(SelectedSource?.Url);
         }, canEditRemove);
+        var canOpenSupport = this.WhenAnyValue(
+           x => x.SelectedSource,
+           selectedSource => selectedSource != null && selectedSource.SupportUrl.IsNotEmpty());
+        SubSupportCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            OpenSupportUrl(SelectedSource);
+            await Task.CompletedTask;
+        }, canOpenSupport);
         MoveTopCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await MoveSub(EMove.Top);
@@ -99,6 +108,19 @@ public partial class SubSettingViewModel : MyReactiveObject
             await RefreshSubItems();
             IsModified = true;
         }
+    }
+
+    /// <summary>
+    /// Opens the provider's support link (only http(s)/tg links are ever opened).
+    /// </summary>
+    public static void OpenSupportUrl(SubItem? item)
+    {
+        var url = SubscriptionMetadataParser.ParseUrl(item?.SupportUrl);
+        if (url.IsNullOrEmpty())
+        {
+            return;
+        }
+        ProcUtils.ProcessStart(url);
     }
 
     private async Task DeleteSubAsync()

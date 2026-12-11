@@ -120,6 +120,18 @@ public partial class StatusBarViewModel : MyReactiveObject
     [Reactive]
     public partial string ActiveRoutingName { get; set; }
 
+    /// <summary>Remaining traffic / days of the active server's subscription; empty without provider metadata.</summary>
+    [Reactive]
+    public partial string ActiveSubscriptionDisplay { get; set; }
+
+    /// <summary>Full usage line of the active server's subscription, for the tooltip.</summary>
+    [Reactive]
+    public partial string ActiveSubscriptionToolTip { get; set; }
+
+    /// <summary>Less than 10% traffic left or expiring within 3 days.</summary>
+    [Reactive]
+    public partial bool ActiveSubscriptionWarning { get; set; }
+
     [Reactive]
     public partial bool HasActiveServer { get; set; }
 
@@ -167,6 +179,8 @@ public partial class StatusBarViewModel : MyReactiveObject
         ConnectionSummaryDisplay = string.Empty;
         ActiveServerName = string.Empty;
         ActiveRoutingName = string.Empty;
+        ActiveSubscriptionDisplay = string.Empty;
+        ActiveSubscriptionToolTip = string.Empty;
         HasActiveServer = false;
         ProxyUpDisplay = $"{Utils.HumanFy(0)}/s";
         ProxyDownDisplay = $"{Utils.HumanFy(0)}/s";
@@ -349,8 +363,30 @@ public partial class StatusBarViewModel : MyReactiveObject
             RunningServerToolTipText = GetRunningServerToolTipText(RunningServerDisplay);
             _runningServerName = string.Empty;
         }
+        await UpdateActiveSubscriptionInfo(running);
         UpdateConnectionState();
         UpdateConnectionSummary();
+    }
+
+    private async Task UpdateActiveSubscriptionInfo(ProfileItem? running)
+    {
+        SubItem? subItem = null;
+        try
+        {
+            if (running?.Subid.IsNotEmpty() == true)
+            {
+                subItem = await ConfigDbQuery.GetSubItem(running.Subid);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(StatusBarViewModel), ex);
+        }
+
+        var now = DateTimeOffset.Now;
+        ActiveSubscriptionDisplay = SubscriptionMetadataFormatter.FormatRemaining(subItem, now);
+        ActiveSubscriptionToolTip = SubscriptionMetadataFormatter.FormatUsage(subItem, now);
+        ActiveSubscriptionWarning = SubscriptionMetadataFormatter.IsWarning(subItem, now);
     }
 
     private bool IsTrafficRouted => BlSystemProxySet || BlSystemProxyPac || EnableTun;

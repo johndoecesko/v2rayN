@@ -111,6 +111,10 @@
                             x:Name="menuSubShare2"
                             Height="{StaticResource MenuItemHeight}"
                             Header="{x:Static resx:ResUI.menuSubShare}" />
+                        <MenuItem
+                            x:Name="menuSubSupport2"
+                            Height="{StaticResource MenuItemHeight}"
+                            Header="{x:Static resx:ResUI.menuSubSupport}" />
                     </ContextMenu>
                 </DataGrid.ContextMenu>
                 <DataGrid.Columns>
@@ -122,6 +126,11 @@
                         Width="*"
                         Binding="{Binding Url}"
                         Header="{x:Static resx:ResUI.LvUrl}" />
+                    <DataGridTextColumn
+                        Width="240"
+                        Binding="{Binding UsageDisplay, Mode=OneWay}"
+                        Header="{x:Static resx:ResUI.LvSubUsage}"
+                        IsReadOnly="True" />
                     <DataGridCheckBoxColumn
                         Width="100"
                         Binding="{Binding Enabled}"
