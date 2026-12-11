@@ -4,6 +4,8 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
 {
     public event Action? NavigateToServersRequested;
 
+    public event Action? NavigateToLogsRequested;
+
     public DashboardView()
     {
         InitializeComponent();
@@ -15,6 +17,8 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
         }
 
         btnChooseServer.Click += (_, _) => NavigateToServersRequested?.Invoke();
+        btnFaultOtherServer.Click += (_, _) => NavigateToServersRequested?.Invoke();
+        btnFaultLogs.Click += (_, _) => NavigateToLogsRequested?.Invoke();
 
         this.WhenActivated(disposables =>
         {

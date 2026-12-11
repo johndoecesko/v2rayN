@@ -84,6 +84,14 @@
                                     VerticalAlignment="Center"
                                     Opacity="0.7"
                                     TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    x:Name="txtConnectionFault"
+                                    MaxWidth="220"
+                                    Margin="{StaticResource MarginLeftRight8}"
+                                    VerticalAlignment="Center"
+                                    FontWeight="Bold"
+                                    Foreground="#D97706"
+                                    TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Button>
                         <Separator />

@@ -6191,5 +6191,248 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("DashUpdateSubs", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Server is not responding 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultTimeoutTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultTimeoutTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Its IP may be blocked. Try another server or update the subscription. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultTimeoutHint {
+            get {
+                return ResourceManager.GetString("ConnFaultTimeoutHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Server refused the connection 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultRefusedTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultRefusedTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Nothing listens on that port: check the server port or choose another server. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultRefusedHint {
+            get {
+                return ResourceManager.GetString("ConnFaultRefusedHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Connection is being reset 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultResetTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultResetTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Looks like DPI filtering. Try a server with REALITY or another transport. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultResetHint {
+            get {
+                return ResourceManager.GetString("ConnFaultResetHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Server address not found 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultDnsFailedTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultDnsFailedTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 The domain does not resolve: check the server address or change DNS in settings. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultDnsFailedHint {
+            get {
+                return ResourceManager.GetString("ConnFaultDnsFailedHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 TLS handshake failed 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultTlsHandshakeTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultTlsHandshakeTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Check the server SNI, fingerprint and ALPN, or choose another server. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultTlsHandshakeHint {
+            get {
+                return ResourceManager.GetString("ConnFaultTlsHandshakeHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 REALITY error 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultRealityFailedTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultRealityFailedTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Check publicKey, shortId and SNI, or the connection is being intercepted. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultRealityFailedHint {
+            get {
+                return ResourceManager.GetString("ConnFaultRealityFailedHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Untrusted server certificate 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultCertificateInvalidTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultCertificateInvalidTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 The certificate is expired or issued for another name: check SNI or contact the provider. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultCertificateInvalidHint {
+            get {
+                return ResourceManager.GetString("ConnFaultCertificateInvalidHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Server rejected the credentials 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultAuthFailedTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultAuthFailedTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Check the UUID, password or encryption method; the subscription may be outdated. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultAuthFailedHint {
+            get {
+                return ResourceManager.GetString("ConnFaultAuthFailedHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Transport path not found 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultTransportNotFoundTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultTransportNotFoundTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 The server answered 404: check path, host and serviceName for ws/xhttp/grpc. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultTransportNotFoundHint {
+            get {
+                return ResourceManager.GetString("ConnFaultTransportNotFoundHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Local port is busy 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultPortBusyTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultPortBusyTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Another program uses the proxy port: close it or change the local port in settings. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultPortBusyHint {
+            get {
+                return ResourceManager.GetString("ConnFaultPortBusyHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Core failed to start 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultConfigInvalidTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultConfigInvalidTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 The configuration was rejected: see the log for details or re-import the server. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultConfigInvalidHint {
+            get {
+                return ResourceManager.GetString("ConnFaultConfigInvalidHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 No traffic through the server 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultNoTrafficTitle {
+            get {
+                return ResourceManager.GetString("ConnFaultNoTrafficTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 The core is running but the test request failed. Try another server or update the subscription. 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultNoTrafficHint {
+            get {
+                return ResourceManager.GetString("ConnFaultNoTrafficHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Retry 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultRetry {
+            get {
+                return ResourceManager.GetString("ConnFaultRetry", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Other server 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultOtherServer {
+            get {
+                return ResourceManager.GetString("ConnFaultOtherServer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Log 的本地化字符串。
+        /// </summary>
+        public static string ConnFaultLogs {
+            get {
+                return ResourceManager.GetString("ConnFaultLogs", resourceCulture);
+            }
+        }
     }
 }

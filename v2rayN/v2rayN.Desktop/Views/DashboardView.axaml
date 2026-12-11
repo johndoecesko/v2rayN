@@ -168,6 +168,58 @@
                 </Grid>
             </Border>
 
+            <!--  Connection Fault Strip (diagnostics): shown below the hero card while a fault is detected  -->
+            <Border
+                x:Name="cardConnectionFault"
+                Background="{DynamicResource TropaAmberSoftBrush}"
+                BorderBrush="{DynamicResource TropaAmberBrush}"
+                Classes="TropaCard"
+                IsVisible="{Binding ConnectionFaultViewModel.HasFault}"
+                Padding="16,12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                    <PathIcon
+                        Grid.Column="0"
+                        Width="22"
+                        Height="22"
+                        VerticalAlignment="Center"
+                        Data="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"
+                        Foreground="{DynamicResource TropaAmberBrush}" />
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="2">
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource TropaTitleTextBrush}"
+                            Text="{Binding ConnectionFaultViewModel.FaultTitle}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Foreground="{DynamicResource TropaSubtleTextBrush}"
+                            Text="{Binding ConnectionFaultViewModel.FaultHint}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            x:Name="btnFaultRetry"
+                            Classes="QuickAction"
+                            Command="{Binding ReloadCmd}"
+                            IsEnabled="{Binding BlReloadEnabled}">
+                            <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.ConnFaultRetry}" />
+                        </Button>
+                        <Button x:Name="btnFaultOtherServer" Classes="QuickAction">
+                            <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.ConnFaultOtherServer}" />
+                        </Button>
+                        <Button x:Name="btnFaultLogs" Classes="QuickAction">
+                            <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.ConnFaultLogs}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!--  3-Card Mode Controls Row  -->
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                 <!--  System Proxy  -->

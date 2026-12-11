@@ -16,6 +16,7 @@ public partial class MainWindowViewModel : MyReactiveObject
     public CheckUpdateViewModel CheckUpdateViewModel { get; } = new();
     public BackupAndRestoreViewModel BackupAndRestoreViewModel { get; } = new();
     public StatusBarViewModel StatusBarViewModel { get; } = StatusBarViewModel.Instance;
+    public ConnectionFaultViewModel ConnectionFaultViewModel { get; } = ConnectionFaultViewModel.Instance;
 
     #region Menu
 
