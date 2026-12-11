@@ -139,6 +139,20 @@ public partial class StatusBarViewModel : MyReactiveObject
     public partial bool EnableTun { get; set; }
 
     [Reactive]
+    public partial bool EnableKillSwitch { get; set; }
+
+    [Reactive]
+    public partial bool EnableAether { get; set; }
+
+    [Reactive]
+    public partial bool AetherUseHttp2 { get; set; }
+
+    [Reactive]
+    public partial string AetherStatusDisplay { get; set; }
+
+    private bool _aetherBusy;
+
+    [Reactive]
     public partial bool BlIsNonWindows { get; set; }
 
     #endregion UI
@@ -197,6 +211,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         ProxyDownDisplay = $"{Utils.HumanFy(0)}/s";
         DirectUpDisplay = $"{Utils.HumanFy(0)}/s";
         DirectDownDisplay = $"{Utils.HumanFy(0)}/s";
+        AetherStatusDisplay = "Готов (WARP MASQUE · SOCKS5 127.0.0.1:1819)";
 
         if (_config.TunModeItem.EnableTun && AllowEnableTun())
         {
@@ -205,6 +220,16 @@ public partial class StatusBarViewModel : MyReactiveObject
         else
         {
             _config.TunModeItem.EnableTun = EnableTun = false;
+        }
+
+        if (_config.TunModeItem.EnableKillSwitch && Utils.IsWindows() && Utils.IsAdministrator())
+        {
+            EnableKillSwitch = true;
+            _ = Task.Run(() => KillSwitchManager.Instance.EngageAsync());
+        }
+        else
+        {
+            _config.TunModeItem.EnableKillSwitch = EnableKillSwitch = false;
         }
 
         #region WhenAnyValue && ReactiveCommand
@@ -220,6 +245,12 @@ public partial class StatusBarViewModel : MyReactiveObject
 
         this.WhenAnyValue(x => x.EnableTun)
             .SubscribeAsync(async _ => await DoEnableTun());
+
+        this.WhenAnyValue(x => x.EnableKillSwitch)
+            .SubscribeAsync(async _ => await DoEnableKillSwitch());
+
+        this.WhenAnyValue(x => x.EnableAether)
+            .SubscribeAsync(async _ => await DoEnableAether());
 
         this.WhenAnyValue(
                 x => x.BlSystemProxySet,
@@ -678,6 +709,102 @@ public partial class StatusBarViewModel : MyReactiveObject
 
         await ConfigTextHandler.SaveConfig();
         ReloadRequested.Publish();
+    }
+
+    private async Task DoEnableKillSwitch()
+    {
+        if (_config.TunModeItem.EnableKillSwitch == EnableKillSwitch)
+        {
+            return;
+        }
+
+        if (EnableKillSwitch)
+        {
+            if (!Utils.IsWindows())
+            {
+                EnableKillSwitch = false;
+                NoticeManager.Instance.EnqueueWarning("Kill Switch поддерживается только в Windows");
+                return;
+            }
+
+            if (!Utils.IsAdministrator())
+            {
+                _config.TunModeItem.EnableKillSwitch = false;
+                EnableKillSwitch = false;
+                await AppManager.Instance.RebootAsAdmin();
+                return;
+            }
+
+            var (ok, err) = await KillSwitchManager.Instance.EngageAsync();
+            if (!ok)
+            {
+                _config.TunModeItem.EnableKillSwitch = false;
+                EnableKillSwitch = false;
+                NoticeManager.Instance.EnqueueError(err);
+                return;
+            }
+
+            _config.TunModeItem.EnableKillSwitch = true;
+            await ConfigTextHandler.SaveConfig();
+            NoticeManager.Instance.EnqueueSuccess("Kill Switch включён — прямой трафик заблокирован");
+        }
+        else
+        {
+            await KillSwitchManager.Instance.DisengageAsync();
+            _config.TunModeItem.EnableKillSwitch = false;
+            await ConfigTextHandler.SaveConfig();
+            NoticeManager.Instance.EnqueueSuccess("Kill Switch отключён");
+        }
+    }
+
+    private async Task DoEnableAether()
+    {
+        if (_aetherBusy)
+        {
+            return;
+        }
+
+        _aetherBusy = true;
+        try
+        {
+            if (EnableAether)
+            {
+                AetherStatusDisplay = AetherManager.Instance.IsInstalled
+                    ? "Запуск Aether WARP…"
+                    : "Скачивание Aether…";
+
+                var (ok, msg) = await AetherManager.Instance.StartAsync(AetherUseHttp2);
+                if (!ok)
+                {
+                    EnableAether = false;
+                    AetherStatusDisplay = "Ошибка запуска Aether";
+                    NoticeManager.Instance.EnqueueError(msg);
+                    return;
+                }
+
+                await AetherManager.Instance.EnsureAndSelectProfileAsync();
+                ReloadRequested.Publish();
+                if (!IsTrafficRouted)
+                {
+                    await SetListenerType(ESysProxyType.ForcedChange);
+                }
+
+                AetherStatusDisplay = string.IsNullOrEmpty(msg)
+                    ? "Активен · WARP MASQUE (127.0.0.1:1819)"
+                    : msg;
+                NoticeManager.Instance.EnqueueSuccess("Aether WARP запущен и выбран активным сервером");
+            }
+            else
+            {
+                await AetherManager.Instance.StopAsync();
+                AetherStatusDisplay = "Остановлен · резервный канал WARP MASQUE";
+                NoticeManager.Instance.EnqueueSuccess("Aether WARP остановлен");
+            }
+        }
+        finally
+        {
+            _aetherBusy = false;
+        }
     }
 
     private bool AllowEnableTun()

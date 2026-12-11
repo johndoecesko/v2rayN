@@ -43,18 +43,18 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="14">
             <!--  Hero Connection Card  -->
-            <Border Classes="TropaCard" Padding="22">
+            <Border Classes="TropaHeroCard">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="20">
                     <StackPanel
                         Grid.Column="0"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Spacing="8">
-                        <!--  Animated "Z" connect toggle; State is set in UpdateConnectionVisuals  -->
+                        <!--  Interactive Z-snake connect slider; State is set in UpdateConnectionVisuals  -->
                         <controls:ZConnectButton
                             x:Name="btnPower"
-                            Width="128"
-                            Height="128"
+                            Width="188"
+                            Height="156"
                             AccentBrush="{DynamicResource TropaBrandGradientBrush}"
                             AutomationProperties.Name="{x:Static resx:ResUI.DashConnect}"
                             Command="{Binding ToggleConnectionCmd}"
@@ -64,6 +64,7 @@
                             HoverRingBrush="{DynamicResource TropaPrimaryBrush}"
                             IdleBrush="{DynamicResource TropaSubtleTextBrush}"
                             RingIdleBrush="{DynamicResource TropaBrandRingIdleBrush}"
+                            TrackGrooveBrush="{DynamicResource TropaZTrackGroove}"
                             ToolTip.Tip="{x:Static resx:ResUI.DashConnect}"
                             WarningBrush="{DynamicResource TropaAmberBrush}" />
                         <TextBlock
@@ -258,10 +259,10 @@
                 </Grid>
             </Border>
 
-            <!--  3-Card Mode Controls Row  -->
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <!--  2x2 Mode Controls Grid  -->
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
                 <!--  System Proxy  -->
-                <Border Grid.Column="0" Classes="TropaCard">
+                <Border Grid.Row="0" Grid.Column="0" Classes="TropaCard">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <PathIcon Data="{StaticResource IconProxies}" Foreground="{DynamicResource TropaPrimaryBrush}" />
@@ -283,34 +284,8 @@
                     </StackPanel>
                 </Border>
 
-                <!--  TUN Mode  -->
-                <Border Grid.Column="1" Classes="TropaCard">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                        <StackPanel Grid.Column="0" Spacing="6">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <PathIcon Data="{StaticResource IconDashboard}" Foreground="{DynamicResource TropaPrimaryBrush}" />
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    FontWeight="SemiBold"
-                                    Foreground="{DynamicResource TropaTitleTextBrush}"
-                                    Text="{x:Static resx:ResUI.DashTunMode}" />
-                            </StackPanel>
-                            <TextBlock
-                                Foreground="{DynamicResource TropaSubtleTextBrush}"
-                                Text="{x:Static resx:ResUI.DashTunHint}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                        <ToggleSwitch
-                            x:Name="togEnableTun"
-                            Grid.Column="1"
-                            VerticalAlignment="Center"
-                            IsChecked="{Binding StatusBarViewModel.EnableTun, Mode=TwoWay}"
-                            Theme="{DynamicResource SimpleToggleSwitch}" />
-                    </Grid>
-                </Border>
-
                 <!--  Routing  -->
-                <Border Grid.Column="2" Classes="TropaCard">
+                <Border Grid.Row="0" Grid.Column="1" Classes="TropaCard">
                     <StackPanel Spacing="8">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
@@ -337,7 +312,92 @@
                             SelectedItem="{Binding StatusBarViewModel.SelectedRouting, Mode=TwoWay}" />
                     </StackPanel>
                 </Border>
+
+                <!--  TUN Mode  -->
+                <Border Grid.Row="1" Grid.Column="0" Classes="TropaCard">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon Data="{StaticResource IconDashboard}" Foreground="{DynamicResource TropaPrimaryBrush}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TropaTitleTextBrush}"
+                                    Text="{x:Static resx:ResUI.DashTunMode}" />
+                            </StackPanel>
+                            <TextBlock
+                                Foreground="{DynamicResource TropaSubtleTextBrush}"
+                                Text="{x:Static resx:ResUI.DashTunHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            x:Name="togEnableTun"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding StatusBarViewModel.EnableTun, Mode=TwoWay}"
+                            Theme="{DynamicResource SimpleToggleSwitch}" />
+                    </Grid>
+                </Border>
+
+                <!--  Kill Switch  -->
+                <Border Grid.Row="1" Grid.Column="1" Classes="TropaCard">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PathIcon
+                                    Data="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.1 14.8,9.5V11C15.4,11 16,11.6 16,12.3V15.8C16,16.4 15.4,17 14.7,17H9.2C8.6,17 8,16.4 8,15.7V12.2C8,11.6 8.6,11 9.2,11V9.5C9.2,8.1 10.6,7 12,7M12,8.2C11.2,8.2 10.5,8.7 10.5,9.5V11H13.5V9.5C13.5,8.7 12.8,8.2 12,8.2Z"
+                                    Foreground="{DynamicResource TropaAmberBrush}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource TropaTitleTextBrush}"
+                                    Text="Kill Switch" />
+                            </StackPanel>
+                            <TextBlock
+                                Foreground="{DynamicResource TropaSubtleTextBrush}"
+                                Text="Блокировать прямой трафик при обрыве VPN (Брандмауэр Windows)"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            x:Name="togEnableKillSwitch"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding StatusBarViewModel.EnableKillSwitch, Mode=TwoWay}"
+                            Theme="{DynamicResource SimpleToggleSwitch}" />
+                    </Grid>
+                </Border>
             </Grid>
+
+            <!--  Aether WARP Reserve Channel  -->
+            <Border Classes="TropaCard">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+                    <StackPanel Grid.Column="0" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource SemiIconBolt}" Foreground="{DynamicResource TropaCyanBrush}" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource TropaTitleTextBrush}"
+                                Text="Aether WARP (резервный канал)" />
+                        </StackPanel>
+                        <TextBlock
+                            Foreground="{DynamicResource TropaSubtleTextBrush}"
+                            Text="{Binding StatusBarViewModel.AetherStatusDisplay}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <CheckBox
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Content="HTTP/2 (обход блок. UDP)"
+                        IsChecked="{Binding StatusBarViewModel.AetherUseHttp2, Mode=TwoWay}" />
+                    <ToggleSwitch
+                        x:Name="togEnableAether"
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        IsChecked="{Binding StatusBarViewModel.EnableAether, Mode=TwoWay}"
+                        Theme="{DynamicResource SimpleToggleSwitch}" />
+                </Grid>
+            </Border>
 
             <!--  Live Traffic Speed Card  -->
             <Border Classes="TropaCard">

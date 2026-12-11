@@ -107,6 +107,11 @@ public sealed class AppManager
 
         Task.Run(async () => await ConfigTextHandler.MigrateConfigText()).Wait();
 
+        if (KillSwitchManager.Instance.HasStaleMarker() && !CurrentConfig.TunModeItem.EnableKillSwitch)
+        {
+            _ = Task.Run(() => KillSwitchManager.Instance.DisengageAsync());
+        }
+
         return true;
     }
 
@@ -130,6 +135,8 @@ public sealed class AppManager
             await ConfigTextHandler.SaveConfig();
             await ProfileExManager.Instance.SaveTo();
             await StatisticsManager.Instance.SaveTo();
+            await KillSwitchManager.Instance.DisengageAsync();
+            await AetherManager.Instance.StopAsync();
             await CoreManager.Instance.CoreStop();
             StatisticsManager.Instance.Close();
 

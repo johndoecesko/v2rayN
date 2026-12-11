@@ -61,8 +61,16 @@
         <Setter Property="Background" Value="{DynamicResource TropaCardBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource TropaCardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="Padding" Value="16" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="18" />
+    </Style>
+
+    <Style Selector="Border.TropaHeroCard">
+        <Setter Property="Background" Value="{DynamicResource TropaCardBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TropaCardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="24" />
     </Style>
 
     <!--  Tropa Subtle Pill Badge  -->
@@ -81,8 +89,8 @@
         <Setter Property="Theme" Value="{DynamicResource BorderlessButton}" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
-        <Setter Property="Padding" Value="12,10" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,11" />
+        <Setter Property="CornerRadius" Value="12" />
         <Setter Property="Foreground" Value="{DynamicResource TropaSubtleTextBrush}" />
         <Setter Property="FontWeight" Value="Medium" />
     </Style>
@@ -108,8 +116,8 @@
         <Setter Property="Background" Value="{DynamicResource TropaCardAltBg}" />
         <Setter Property="BorderBrush" Value="{DynamicResource TropaCardBorder}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,10" />
         <Setter Property="Foreground" Value="{DynamicResource TropaTitleTextBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
     </Style>

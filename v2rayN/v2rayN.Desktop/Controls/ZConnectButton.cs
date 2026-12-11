@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Avalonia.Input;
 using Avalonia.Media.Immutable;
 using Avalonia.Rendering;
 
@@ -13,21 +14,24 @@ public enum ZConnectState
 }
 
 /// <summary>
-/// Hero connect toggle drawn as a bold rounded "Z" (three stroke segments) inside a glow ring.
-/// It is a <see cref="Button"/> (Command, keyboard activation and automation peer are inherited),
-/// but it has no control theme or template: everything is drawn in <see cref="Render"/>.
-/// Animation is frame driven through <see cref="TopLevel.RequestAnimationFrame"/> and only runs
-/// while something actually moves (idle pulse, connecting loop, state transitions).
+/// Tactile Zen-style Z-snake connect toggle: the user drags a glowing thumb along a
+/// recessed rounded "Z" groove from top-left to bottom-right to connect (and back to
+/// disconnect), or activates it via click / Space / Enter.
+/// Animation is frame-driven via <see cref="TopLevel.RequestAnimationFrame"/> and pauses
+/// when hidden, detached, or when <see cref="ReduceMotion"/> is enabled.
 /// </summary>
 public sealed class ZConnectButton : Button, ICustomHitTest
 {
     private const double TransitionMs = 220;
     private const double PopMs = 280;
-    private const double ConnectingLoopMs = 1200;
+    private const double ConnectingLoopMs = 1100;
     private const double IdlePulseMs = 2600;
-
-    // A Connecting phase shorter than this is held so that the user sees at least part of the loop.
+    private const double SpringBackMs = 260;
     private const double MinConnectingMs = 600;
+
+    private const int SampleCount = 96;
+    private const double DragThresholdPx = 6.0;
+    private const double SearchWindowT = 0.28;
 
     private static readonly Stopwatch FrameClock = Stopwatch.StartNew();
 
@@ -61,6 +65,9 @@ public sealed class ZConnectButton : Button, ICustomHitTest
     public static readonly StyledProperty<IBrush?> WarningBrushProperty =
         AvaloniaProperty.Register<ZConnectButton, IBrush?>(nameof(WarningBrush));
 
+    public static readonly StyledProperty<IBrush?> TrackGrooveBrushProperty =
+        AvaloniaProperty.Register<ZConnectButton, IBrush?>(nameof(TrackGrooveBrush));
+
     private ZConnectState _visualState;
     private ZConnectState _fromState;
     private ZConnectState? _pendingState;
@@ -68,13 +75,26 @@ public sealed class ZConnectButton : Button, ICustomHitTest
     private double _popStartedAt = -100_000;
     private double _connectingStartedAt;
 
+    private bool _isDragging;
+    private bool _dragMoved;
+    private Point _pressPoint;
+    private double _dragStartT;
+    private double _dragT;
+
+    private bool _isSpringing;
+    private double _springFromT;
+    private double _springToT;
+    private double _springStartedAt;
+
     private bool _attached;
     private bool _frameRequested;
     private TopLevel? _topLevel;
 
     private Size _cacheSize;
     private IBrush? _zGradient;
-    private IBrush? _ringGradient;
+    private Point[] _samples = [];
+    private double[] _cumLen = [];
+    private double _totalLen;
 
     static ZConnectButton()
     {
@@ -87,6 +107,7 @@ public sealed class ZConnectButton : Button, ICustomHitTest
             DiscHoverBrushProperty,
             GlowBrushProperty,
             WarningBrushProperty,
+            TrackGrooveBrushProperty,
             IsPointerOverProperty,
             IsPressedProperty,
             IsFocusedProperty,
@@ -105,7 +126,7 @@ public sealed class ZConnectButton : Button, ICustomHitTest
         set => SetValue(StateProperty, value);
     }
 
-    /// <summary>When true every state is drawn statically: no pulse, no loop, no pop, no cross-fade.</summary>
+    /// <summary>When true every state is drawn statically: no pulse, no loop, no pop, no spring.</summary>
     public bool ReduceMotion
     {
         get => GetValue(ReduceMotionProperty);
@@ -160,6 +181,12 @@ public sealed class ZConnectButton : Button, ICustomHitTest
         set => SetValue(WarningBrushProperty, value);
     }
 
+    public IBrush? TrackGrooveBrush
+    {
+        get => GetValue(TrackGrooveBrushProperty);
+        set => SetValue(TrackGrooveBrushProperty, value);
+    }
+
     private static double Now => FrameClock.Elapsed.TotalMilliseconds;
 
     #region State handling
@@ -175,7 +202,6 @@ public sealed class ZConnectButton : Button, ICustomHitTest
         else if (change.Property == AccentBrushProperty)
         {
             _zGradient = null;
-            _ringGradient = null;
         }
         else if (change.Property == ReduceMotionProperty)
         {
@@ -230,6 +256,7 @@ public sealed class ZConnectButton : Button, ICustomHitTest
         if (state == ZConnectState.Connecting)
         {
             _connectingStartedAt = now;
+            _isSpringing = false;
         }
         if (state == ZConnectState.Connected)
         {
@@ -284,7 +311,7 @@ public sealed class ZConnectButton : Button, ICustomHitTest
         {
             return false;
         }
-        if (_pendingState != null)
+        if (_pendingState != null || _isSpringing)
         {
             return true;
         }
@@ -295,7 +322,6 @@ public sealed class ZConnectButton : Button, ICustomHitTest
             return true;
         }
 
-        // Disconnected has a slow idle pulse; Connecting loops; Connected and Error are steady.
         return _visualState is ZConnectState.Disconnected or ZConnectState.Connecting;
     }
 
@@ -317,7 +343,14 @@ public sealed class ZConnectButton : Button, ICustomHitTest
             return;
         }
 
-        if (_pendingState is { } pending && Now - _connectingStartedAt >= MinConnectingMs)
+        var now = Now;
+        if (_isSpringing && now - _springStartedAt >= SpringBackMs)
+        {
+            _isSpringing = false;
+            _dragT = _springToT;
+        }
+
+        if (_pendingState is { } pending && now - _connectingStartedAt >= MinConnectingMs)
         {
             _pendingState = null;
             ApplyVisualState(pending);
@@ -329,291 +362,631 @@ public sealed class ZConnectButton : Button, ICustomHitTest
 
     #endregion Frame loop
 
+    #region Pointer and keyboard interaction
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        if (!IsEffectivelyEnabled)
+        {
+            return;
+        }
+
+        var point = e.GetCurrentPoint(this);
+        if (!point.Properties.IsLeftButtonPressed)
+        {
+            base.OnPointerPressed(e);
+            return;
+        }
+
+        Focus();
+        e.Handled = true;
+
+        if (State == ZConnectState.Connecting)
+        {
+            return;
+        }
+
+        EnsureGeometryCache(Bounds.Size);
+        _isSpringing = false;
+        _isDragging = true;
+        _dragMoved = false;
+        _pressPoint = point.Position;
+        _dragStartT = State == ZConnectState.Disconnected ? 0.0 : 1.0;
+        _dragT = _dragStartT;
+
+        e.Pointer.Capture(this);
+        InvalidateVisual();
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        if (!_isDragging)
+        {
+            base.OnPointerMoved(e);
+            return;
+        }
+
+        var pos = e.GetPosition(this);
+        if (!_dragMoved && Distance(_pressPoint, pos) > DragThresholdPx)
+        {
+            _dragMoved = true;
+        }
+
+        if (_dragMoved && _samples.Length > 1)
+        {
+            _dragT = ProjectPointerToT(pos, _dragT);
+            InvalidateVisual();
+
+            if (_dragStartT <= 0.01 && _dragT >= 0.88)
+            {
+                CommitDrag(e.Pointer, 1.0);
+            }
+            else if (_dragStartT >= 0.99 && _dragT <= 0.12)
+            {
+                CommitDrag(e.Pointer, 0.0);
+            }
+        }
+
+        e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        if (!_isDragging)
+        {
+            base.OnPointerReleased(e);
+            return;
+        }
+
+        e.Handled = true;
+        var moved = _dragMoved;
+        _isDragging = false;
+        _dragMoved = false;
+        if (e.Pointer.Captured == this)
+        {
+            e.Pointer.Capture(null);
+        }
+
+        if (!moved)
+        {
+            var target = _dragStartT <= 0.01 ? 1.0 : 0.0;
+            StartSpring(_dragStartT, target);
+            ExecuteToggleCommand();
+            return;
+        }
+
+        var shouldToggle = _dragStartT <= 0.01 ? _dragT >= 0.75 : _dragT <= 0.25;
+        if (shouldToggle)
+        {
+            var target = _dragStartT <= 0.01 ? 1.0 : 0.0;
+            StartSpring(_dragT, target);
+            ExecuteToggleCommand();
+        }
+        else
+        {
+            StartSpring(_dragT, _dragStartT);
+        }
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (_isDragging)
+        {
+            _isDragging = false;
+            _dragMoved = false;
+            StartSpring(_dragT, _dragStartT);
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key is Key.Space or Key.Enter && IsEffectivelyEnabled)
+        {
+            e.Handled = true;
+            if (State != ZConnectState.Connecting)
+            {
+                ExecuteToggleCommand();
+            }
+            return;
+        }
+
+        base.OnKeyDown(e);
+    }
+
+    private void CommitDrag(IPointer pointer, double snapT)
+    {
+        _isDragging = false;
+        _dragMoved = false;
+        _dragT = snapT;
+        if (pointer.Captured == this)
+        {
+            pointer.Capture(null);
+        }
+        ExecuteToggleCommand();
+        InvalidateVisual();
+    }
+
+    private void StartSpring(double fromT, double toT)
+    {
+        if (ReduceMotion || Math.Abs(fromT - toT) < 0.01)
+        {
+            _isSpringing = false;
+            _dragT = toT;
+            InvalidateVisual();
+            return;
+        }
+
+        _isSpringing = true;
+        _springFromT = fromT;
+        _springToT = toT;
+        _springStartedAt = Now;
+        InvalidateVisual();
+        EnsureFrames();
+    }
+
+    private void ExecuteToggleCommand()
+    {
+        var cmd = Command;
+        var param = CommandParameter;
+        if (cmd != null && cmd.CanExecute(param))
+        {
+            cmd.Execute(param);
+        }
+    }
+
+    #endregion Pointer and keyboard interaction
+
     #region Hit test
 
     public bool HitTest(Point point)
     {
-        var size = Bounds.Size;
-        var center = new Point(size.Width / 2, size.Height / 2);
-        var radius = Math.Min(size.Width, size.Height) / 2;
-        var dx = point.X - center.X;
-        var dy = point.Y - center.Y;
-        return (dx * dx) + (dy * dy) <= radius * radius;
+        return new Rect(Bounds.Size).Contains(point);
     }
 
     #endregion Hit test
+
+    #region Z Path Geometry
+
+    private void EnsureGeometryCache(Size size)
+    {
+        if (_cacheSize == size && _samples.Length > 0)
+        {
+            return;
+        }
+
+        _cacheSize = size;
+        _zGradient = null;
+
+        var padX = Math.Max(22, size.Width * 0.16);
+        var padY = Math.Max(20, size.Height * 0.16);
+        var zBox = new Rect(
+            padX,
+            padY,
+            Math.Max(24, size.Width - (padX * 2)),
+            Math.Max(24, size.Height - (padY * 2)));
+
+        _zGradient = BuildAbsoluteGradient(AccentBrush, zBox, Color.Parse("#4F8BFF"));
+
+        // Rounded Z corners via quadratic Bezier fillets at TopRight and BottomLeft.
+        var p0 = zBox.TopLeft;
+        var p1 = zBox.TopRight;
+        var p2 = zBox.BottomLeft;
+        var p3 = zBox.BottomRight;
+
+        var fillet = Math.Min(zBox.Width, zBox.Height) * 0.18;
+        var p1In = MoveTowards(p1, p0, fillet);
+        var p1Out = MoveTowards(p1, p2, fillet);
+        var p2In = MoveTowards(p2, p1, fillet);
+        var p2Out = MoveTowards(p2, p3, fillet);
+
+        var dense = new List<Point>(180);
+        AppendLine(dense, p0, p1In, 24);
+        AppendQuadBezier(dense, p1In, p1, p1Out, 14);
+        AppendLine(dense, p1Out, p2In, 32);
+        AppendQuadBezier(dense, p2In, p2, p2Out, 14);
+        AppendLine(dense, p2Out, p3, 24);
+
+        // Compute cumulative arc length and resample to uniform SampleCount points.
+        var denseLen = new double[dense.Count];
+        var total = 0.0;
+        for (var i = 1; i < dense.Count; i++)
+        {
+            total += Distance(dense[i - 1], dense[i]);
+            denseLen[i] = total;
+        }
+
+        _samples = new Point[SampleCount];
+        _cumLen = new double[SampleCount];
+        _totalLen = total;
+
+        var denseIdx = 1;
+        for (var i = 0; i < SampleCount; i++)
+        {
+            var targetLen = total * i / (SampleCount - 1);
+            while (denseIdx < dense.Count - 1 && denseLen[denseIdx] < targetLen)
+            {
+                denseIdx++;
+            }
+
+            var prevLen = denseLen[denseIdx - 1];
+            var segLen = denseLen[denseIdx] - prevLen;
+            var alpha = segLen > 1e-6 ? (targetLen - prevLen) / segLen : 0.0;
+            _samples[i] = Lerp(dense[denseIdx - 1], dense[denseIdx], alpha);
+            _cumLen[i] = targetLen;
+        }
+    }
+
+    private Point PointAt(double t)
+    {
+        if (_samples.Length == 0)
+        {
+            return default;
+        }
+
+        t = Math.Clamp(t, 0, 1);
+        var scaled = t * (_samples.Length - 1);
+        var idx = (int)Math.Floor(scaled);
+        if (idx >= _samples.Length - 1)
+        {
+            return _samples[^1];
+        }
+        return Lerp(_samples[idx], _samples[idx + 1], scaled - idx);
+    }
+
+    private double ProjectPointerToT(Point pt, double currentT)
+    {
+        if (_samples.Length < 2)
+        {
+            return currentT;
+        }
+
+        var minT = Math.Clamp(currentT - SearchWindowT, 0, 1);
+        var maxT = Math.Clamp(currentT + SearchWindowT, 0, 1);
+        var minIdx = Math.Max(0, (int)Math.Floor(minT * (_samples.Length - 1)));
+        var maxIdx = Math.Min(_samples.Length - 2, (int)Math.Ceiling(maxT * (_samples.Length - 1)));
+
+        var bestDistSq = double.MaxValue;
+        var bestT = currentT;
+
+        for (var i = minIdx; i <= maxIdx; i++)
+        {
+            var a = _samples[i];
+            var b = _samples[i + 1];
+            var abx = b.X - a.X;
+            var aby = b.Y - a.Y;
+            var lenSq = (abx * abx) + (aby * aby);
+            var segFrac = lenSq > 1e-6
+                ? Math.Clamp((((pt.X - a.X) * abx) + ((pt.Y - a.Y) * aby)) / lenSq, 0, 1)
+                : 0.0;
+
+            var proj = Lerp(a, b, segFrac);
+            var dx = pt.X - proj.X;
+            var dy = pt.Y - proj.Y;
+            var distSq = (dx * dx) + (dy * dy);
+
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                bestT = (i + segFrac) / (_samples.Length - 1);
+            }
+        }
+
+        return Math.Clamp(bestT, 0, 1);
+    }
+
+    #endregion Z Path Geometry
 
     #region Rendering
 
     public override void Render(DrawingContext context)
     {
         var size = Bounds.Size;
-        if (size.Width < 24 || size.Height < 24)
+        if (size.Width < 40 || size.Height < 40)
+        {
+            return;
+        }
+
+        EnsureGeometryCache(size);
+        if (_samples.Length < 2)
         {
             return;
         }
 
         var now = Now;
         var reduce = ReduceMotion;
-        var side = Math.Min(size.Width, size.Height);
         var center = new Point(size.Width / 2, size.Height / 2);
-        var ringRadius = (side / 2) - 8;
-        var discRadius = ringRadius - 3;
-        var zSide = side * 0.30;
-        var zStroke = Math.Max(4, side * 0.085);
-        var zBox = new Rect(center.X - (zSide / 2), center.Y - (zSide / 2), zSide, zSide);
-        var ringBox = new Rect(center.X - ringRadius, center.Y - ringRadius, ringRadius * 2, ringRadius * 2);
-
-        if (_cacheSize != size)
-        {
-            _cacheSize = size;
-            _zGradient = null;
-            _ringGradient = null;
-        }
-        _zGradient ??= BuildAbsoluteGradient(AccentBrush, zBox, Color.Parse("#387DFF"));
-        _ringGradient ??= BuildAbsoluteGradient(AccentBrush, ringBox, Color.Parse("#387DFF"));
-
         var hot = IsPointerOver && IsEffectivelyEnabled;
-        var pressed = IsPressed;
 
-        var transition = reduce ? 1.0 : Math.Clamp((now - _visualChangedAt) / TransitionMs, 0, 1);
-        transition = EaseOutCubic(transition);
+        var transition = reduce ? 1.0 : EaseOutCubic(Math.Clamp((now - _visualChangedAt) / TransitionMs, 0, 1));
 
-        // Whole-button scale: press feedback plus the "pop" on entering Connected.
-        var scale = pressed ? 0.96 : 1.0;
+        var scale = 1.0;
         if (!reduce && _visualState == ZConnectState.Connected)
         {
             var popT = (now - _popStartedAt) / PopMs;
             if (popT is >= 0 and < 1)
             {
-                scale *= 1 + (0.08 * Math.Sin(Math.PI * popT));
+                scale *= 1 + (0.04 * Math.Sin(Math.PI * popT));
             }
         }
 
+        var displayT = ComputeDisplayT(now, reduce);
+        var glowStrength = ComputeGlowStrength(now, reduce, displayT, transition);
+        var glowColor = ColorOf(_visualState == ZConnectState.Error ? WarningBrush : GlowBrush, Color.Parse("#22D3EE"));
+
         using (context.PushTransform(ScaleAround(center, scale)))
         {
-            // Disc with an optional glow (box shadow) behind it.
-            var glowStrength = GlowStrength(_visualState, now, reduce) * transition
-                               + (transition < 1 ? GlowStrength(_fromState, now, reduce) * (1 - transition) : 0);
-            var glowColor = ColorOf(_visualState == ZConnectState.Error ? WarningBrush : GlowBrush, Color.Parse("#1EC5F8"));
-            var discBrush = (hot ? DiscHoverBrush : null) ?? DiscBrush ?? Brushes.Transparent;
-            var discRect = new RoundedRect(
-                new Rect(center.X - discRadius, center.Y - discRadius, discRadius * 2, discRadius * 2),
-                discRadius);
+            // Outer rounded Zen pad with ambient glow.
+            var padRect = new RoundedRect(new Rect(2, 2, size.Width - 4, size.Height - 4), 26);
+            var padBrush = (hot || _isDragging ? DiscHoverBrush : null) ?? DiscBrush ?? new ImmutableSolidColorBrush(Color.Parse("#111A2E"));
+            var padBorderColor = _isDragging || _visualState == ZConnectState.Connected
+                ? WithAlpha(glowColor, 0.45)
+                : ColorOf(RingIdleBrush, Color.Parse("#223254"));
+            var padBorder = new Pen(new ImmutableSolidColorBrush(padBorderColor), 1.2);
+
             if (glowStrength > 0.01)
             {
                 var shadow = new BoxShadow
                 {
-                    Blur = 22,
-                    Spread = 2,
-                    Color = WithAlpha(glowColor, 0.55 * glowStrength),
+                    Blur = 24,
+                    Spread = 1,
+                    Color = WithAlpha(glowColor, 0.45 * glowStrength),
                 };
-                context.DrawRectangle(discBrush, null, discRect, new BoxShadows(shadow));
+                context.DrawRectangle(padBrush, padBorder, padRect, new BoxShadows(shadow));
             }
             else
             {
-                context.DrawRectangle(discBrush, null, discRect);
+                context.DrawRectangle(padBrush, padBorder, padRect);
             }
 
-            if (transition < 1)
+            // Recessed Z groove track.
+            var grooveColor = ColorOf(TrackGrooveBrush, Color.Parse("#17233B"));
+            var grooveBrush = new ImmutableSolidColorBrush(grooveColor);
+            var groovePen = new Pen(grooveBrush, 18, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            DrawSampledPath(context, groovePen, 0, 1);
+
+            // Subtle inner guide & endpoint dots when disconnected or dragging.
+            var idleColor = ColorOf(IdleBrush, Color.Parse("#93A4C3"));
+            if (_visualState == ZConnectState.Disconnected || _isDragging)
             {
-                using (context.PushOpacity(1 - transition))
+                var guidePen = new Pen(
+                    new ImmutableSolidColorBrush(idleColor, hot || _isDragging ? 0.28 : 0.16),
+                    2,
+                    new DashStyle([4, 6], 0),
+                    PenLineCap.Round);
+                DrawSampledPath(context, guidePen, 0, 1);
+
+                // Idle directional shimmer pulse along the Z groove.
+                if (!_isDragging && !reduce && _visualState == ZConnectState.Disconnected)
                 {
-                    DrawLayer(context, _fromState, now, reduce, hot, center, ringRadius, zBox, zStroke);
+                    var pulse = (now % IdlePulseMs) / IdlePulseMs;
+                    var shimmerStart = Math.Clamp(pulse - 0.18, 0, 1);
+                    var shimmerEnd = Math.Clamp(pulse, 0, 1);
+                    if (shimmerEnd - shimmerStart > 0.01)
+                    {
+                        var shimmerPen = new Pen(
+                            new ImmutableSolidColorBrush(glowColor, 0.24 * Math.Sin(Math.PI * pulse)),
+                            10,
+                            lineCap: PenLineCap.Round,
+                            lineJoin: PenLineJoin.Round);
+                        DrawSampledPath(context, shimmerPen, shimmerStart, shimmerEnd);
+                    }
                 }
-                using (context.PushOpacity(transition))
+
+                // Target endpoint dot at BottomRight.
+                var endPt = _samples[^1];
+                context.DrawEllipse(new ImmutableSolidColorBrush(idleColor, 0.35), null, endPt, 5, 5);
+            }
+
+            // Active glowing Z-snake fill.
+            var snakeBrush = _visualState == ZConnectState.Error && !_isDragging
+                ? (WarningBrush ?? new ImmutableSolidColorBrush(Color.Parse("#F59E0B")))
+                : _zGradient!;
+            var snakePen = new Pen(snakeBrush, 13, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+
+            if (_visualState == ZConnectState.Connecting && !_isDragging)
+            {
+                if (reduce)
                 {
-                    DrawLayer(context, _visualState, now, reduce, hot, center, ringRadius, zBox, zStroke);
+                    using (context.PushOpacity(0.75))
+                    {
+                        DrawSampledPath(context, snakePen, 0, 1);
+                    }
+                }
+                else
+                {
+                    var p = (now - _connectingStartedAt) % ConnectingLoopMs / ConnectingLoopMs;
+                    var head = EaseInOutCubic(Math.Clamp(p / 0.72, 0, 1));
+                    var tail = EaseInOutCubic(Math.Clamp((p - 0.42) / 0.58, 0, 1));
+                    if (head - tail > 0.005)
+                    {
+                        DrawSampledPath(context, snakePen, tail, head);
+                        var headPt = PointAt(head);
+                        context.DrawEllipse(new ImmutableSolidColorBrush(glowColor, 0.45), null, headPt, 12, 12);
+                        context.DrawEllipse(Brushes.White, null, headPt, 5, 5);
+                    }
                 }
             }
-            else
+            else if (displayT > 0.005)
             {
-                DrawLayer(context, _visualState, now, reduce, hot, center, ringRadius, zBox, zStroke);
+                DrawSampledPath(context, snakePen, 0, displayT);
+            }
+
+            // Tactile draggable thumb knob (hidden during Connecting loop where the snake glides freely).
+            if (_visualState != ZConnectState.Connecting || _isDragging)
+            {
+                DrawThumb(context, PointAt(displayT), glowColor, idleColor, now, reduce, hot);
             }
 
             if (IsFocused && Classes.Contains(":focus-visible"))
             {
                 var focusPen = new Pen(HoverRingBrush ?? Brushes.DodgerBlue, 2);
-                context.DrawEllipse(null, focusPen, center, ringRadius + 5, ringRadius + 5);
+                context.DrawRectangle(null, focusPen, padRect);
             }
         }
     }
 
-    private void DrawLayer(
+    private void DrawThumb(
         DrawingContext context,
-        ZConnectState state,
+        Point pt,
+        Color glowColor,
+        Color idleColor,
         double now,
         bool reduce,
-        bool hot,
-        Point center,
-        double ringRadius,
-        Rect zBox,
-        double zStroke)
+        bool hot)
     {
-        var idleColor = ColorOf(IdleBrush, Color.Parse("#93A4C3"));
-        var ringIdle = (hot ? HoverRingBrush : null) ?? RingIdleBrush ?? new ImmutableSolidColorBrush(idleColor, 0.5);
+        var active = _isDragging || _visualState is ZConnectState.Connected or ZConnectState.Error;
+        var thumbRadius = _isDragging ? 16.5 : 14.5;
 
-        switch (state)
+        // Idle breathing halo when disconnected.
+        if (!_isDragging && _visualState == ZConnectState.Disconnected)
         {
-            case ZConnectState.Disconnected:
-            {
-                context.DrawEllipse(null, new Pen(ringIdle, 3), center, ringRadius, ringRadius);
-
-                // Subtle idle "breathing": opacity and a hint of scale.
-                var pulse = reduce ? 0.5 : 0.5 + (0.5 * Math.Sin(2 * Math.PI * (now % IdlePulseMs) / IdlePulseMs));
-                var opacity = (hot ? 0.95 : 0.70) + (reduce || hot ? 0 : 0.22 * pulse);
-                var zScale = reduce ? 1.0 : 1.0 + (0.02 * pulse);
-                var zBrush = new ImmutableSolidColorBrush(idleColor, opacity);
-                using (context.PushTransform(ScaleAround(center, zScale)))
-                {
-                    DrawZ(context, zBrush, zBox, zStroke, 0, 1);
-                }
-                break;
-            }
-
-            case ZConnectState.Connecting:
-            {
-                context.DrawEllipse(null, new Pen(ringIdle, 3), center, ringRadius, ringRadius);
-
-                // Faint full Z as a guide, then the brand-coloured stroke drawn along the path.
-                DrawZ(context, new ImmutableSolidColorBrush(idleColor, 0.22), zBox, zStroke, 0, 1);
-
-                if (reduce)
-                {
-                    using (context.PushOpacity(0.65))
-                    {
-                        DrawZ(context, _zGradient!, zBox, zStroke, 0, 1);
-                    }
-                    DrawArc(context, new Pen(_ringGradient!, 4, lineCap: PenLineCap.Round), center, ringRadius, -90, 120);
-                    break;
-                }
-
-                var p = (now - _connectingStartedAt) % ConnectingLoopMs / ConnectingLoopMs;
-                var head = EaseInOutCubic(Math.Clamp(p / 0.70, 0, 1));
-                var tail = EaseInOutCubic(Math.Clamp((p - 0.55) / 0.45, 0, 1));
-                if (head - tail > 0.001)
-                {
-                    DrawZ(context, _zGradient!, zBox, zStroke, tail, head);
-                }
-
-                // Rotating gradient arc on the ring, one turn per loop.
-                var angle = (p * 360) - 90;
-                DrawArc(context, new Pen(_ringGradient!, 4, lineCap: PenLineCap.Round), center, ringRadius, angle, 110);
-                break;
-            }
-
-            case ZConnectState.Connected:
-            {
-                context.DrawEllipse(null, new Pen(_ringGradient!, 4), center, ringRadius, ringRadius);
-                DrawZ(context, _zGradient!, zBox, zStroke, 0, 1);
-                break;
-            }
-
-            case ZConnectState.Error:
-            {
-                var warning = WarningBrush ?? new ImmutableSolidColorBrush(Color.Parse("#F59E0B"));
-                context.DrawEllipse(null, new Pen(warning, 4), center, ringRadius, ringRadius);
-                DrawZ(context, warning, zBox, zStroke, 0, 1);
-                break;
-            }
+            var pulse = reduce ? 0.5 : 0.5 + (0.5 * Math.Sin(2 * Math.PI * (now % IdlePulseMs) / IdlePulseMs));
+            var haloAlpha = hot ? 0.34 : 0.16 + (0.14 * pulse);
+            context.DrawEllipse(
+                new ImmutableSolidColorBrush(glowColor, haloAlpha),
+                null,
+                pt,
+                thumbRadius + 6 + (2 * pulse),
+                thumbRadius + 6 + (2 * pulse));
         }
+
+        var thumbRect = new RoundedRect(
+            new Rect(pt.X - thumbRadius, pt.Y - thumbRadius, thumbRadius * 2, thumbRadius * 2),
+            thumbRadius);
+        var thumbShadow = new BoxShadow
+        {
+            Blur = _isDragging ? 14 : 9,
+            Spread = 1,
+            OffsetY = 2,
+            Color = active ? WithAlpha(glowColor, 0.55) : Color.FromArgb(120, 0, 0, 0),
+        };
+
+        var ringBrush = _visualState == ZConnectState.Error && !_isDragging
+            ? (WarningBrush ?? new ImmutableSolidColorBrush(Color.Parse("#F59E0B")))
+            : active
+                ? (GlowBrush ?? new ImmutableSolidColorBrush(glowColor))
+                : (hot ? HoverRingBrush : null) ?? new ImmutableSolidColorBrush(idleColor, 0.85);
+
+        var thumbFill = new ImmutableSolidColorBrush(Color.Parse("#FFFFFF"));
+        context.DrawRectangle(thumbFill, new Pen(ringBrush, 3), thumbRect, new BoxShadows(thumbShadow));
+
+        var coreColor = _visualState == ZConnectState.Error && !_isDragging
+            ? Color.Parse("#F59E0B")
+            : active
+                ? glowColor
+                : idleColor;
+        context.DrawEllipse(new ImmutableSolidColorBrush(coreColor), null, pt, 4.5, 4.5);
     }
 
-    private static double GlowStrength(ZConnectState state, double now, bool reduce)
+    private double ComputeDisplayT(double now, bool reduce)
     {
-        return state switch
+        if (_isDragging)
         {
-            ZConnectState.Connected => 1.0,
-            ZConnectState.Connecting => reduce ? 0.45 : 0.35 + (0.2 * Math.Sin(2 * Math.PI * (now % ConnectingLoopMs) / ConnectingLoopMs)),
-            ZConnectState.Error => 0.6,
+            return _dragT;
+        }
+
+        if (_isSpringing && !reduce)
+        {
+            var t = Math.Clamp((now - _springStartedAt) / SpringBackMs, 0, 1);
+            return _springFromT + ((_springToT - _springFromT) * EaseOutCubic(t));
+        }
+
+        return _visualState switch
+        {
+            ZConnectState.Connected or ZConnectState.Error => 1.0,
             _ => 0.0,
         };
     }
 
-    /// <summary>
-    /// Draws the part of the Z polyline between <paramref name="from"/> and <paramref name="to"/>
-    /// (fractions of its total length): top bar, diagonal, bottom bar.
-    /// </summary>
-    private static void DrawZ(DrawingContext context, IBrush brush, Rect box, double thickness, double from, double to)
+    private double ComputeGlowStrength(double now, bool reduce, double displayT, double transition)
     {
-        Point[] pts =
-        [
-            box.TopLeft,
-            box.TopRight,
-            box.BottomLeft,
-            box.BottomRight,
-        ];
-
-        var lengths = new double[3];
-        var total = 0.0;
-        for (var i = 0; i < 3; i++)
+        if (_isDragging)
         {
-            lengths[i] = Distance(pts[i], pts[i + 1]);
-            total += lengths[i];
+            return 0.25 + (0.75 * displayT);
         }
 
-        var start = Math.Clamp(from, 0, 1) * total;
-        var end = Math.Clamp(to, 0, 1) * total;
-        if (end - start < 0.01)
+        return _visualState switch
+        {
+            ZConnectState.Connected => 0.9 * transition,
+            ZConnectState.Connecting => reduce ? 0.5 : 0.4 + (0.25 * Math.Sin(2 * Math.PI * (now % ConnectingLoopMs) / ConnectingLoopMs)),
+            ZConnectState.Error => 0.65,
+            _ => 0.0,
+        };
+    }
+
+    private void DrawSampledPath(DrawingContext context, IPen pen, double fromT, double toT)
+    {
+        fromT = Math.Clamp(fromT, 0, 1);
+        toT = Math.Clamp(toT, 0, 1);
+        if (toT - fromT < 0.002 || _samples.Length < 2)
         {
             return;
         }
 
+        var maxIdx = _samples.Length - 1;
+        var fStart = fromT * maxIdx;
+        var fEnd = toT * maxIdx;
+        var iStart = (int)Math.Floor(fStart);
+        var iEnd = (int)Math.Ceiling(fEnd);
+
         var geometry = new StreamGeometry();
         using (var ctx = geometry.Open())
         {
-            var begun = false;
-            var walked = 0.0;
-            for (var i = 0; i < 3; i++)
-            {
-                var segStart = walked;
-                var segEnd = walked + lengths[i];
-                walked = segEnd;
-                if (segEnd < start || segStart > end)
-                {
-                    continue;
-                }
+            var startPt = iStart >= maxIdx
+                ? _samples[maxIdx]
+                : Lerp(_samples[iStart], _samples[iStart + 1], fStart - iStart);
+            ctx.BeginFigure(startPt, isFilled: false);
 
-                var a = Lerp(pts[i], pts[i + 1], (Math.Max(start, segStart) - segStart) / lengths[i]);
-                var b = Lerp(pts[i], pts[i + 1], (Math.Min(end, segEnd) - segStart) / lengths[i]);
-                if (!begun)
-                {
-                    ctx.BeginFigure(a, isFilled: false);
-                    begun = true;
-                }
-                ctx.LineTo(b);
-            }
-            if (begun)
+            for (var i = iStart + 1; i < iEnd && i < _samples.Length; i++)
             {
-                ctx.EndFigure(isClosed: false);
+                ctx.LineTo(_samples[i]);
             }
+
+            var endIdx = Math.Min(maxIdx, Math.Max(0, iEnd - 1));
+            var endPt = iEnd > maxIdx
+                ? _samples[maxIdx]
+                : Lerp(_samples[endIdx], _samples[Math.Min(maxIdx, endIdx + 1)], fEnd - endIdx);
+            ctx.LineTo(endPt);
+            ctx.EndFigure(isClosed: false);
         }
 
-        var pen = new Pen(brush, thickness, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
         context.DrawGeometry(null, pen, geometry);
     }
 
-    private static void DrawArc(DrawingContext context, IPen pen, Point center, double radius, double startDeg, double sweepDeg)
+    private static void AppendLine(List<Point> dest, Point a, Point b, int steps)
     {
-        var startRad = startDeg * Math.PI / 180;
-        var endRad = (startDeg + sweepDeg) * Math.PI / 180;
-        var start = new Point(center.X + (radius * Math.Cos(startRad)), center.Y + (radius * Math.Sin(startRad)));
-        var end = new Point(center.X + (radius * Math.Cos(endRad)), center.Y + (radius * Math.Sin(endRad)));
-
-        var geometry = new StreamGeometry();
-        using (var ctx = geometry.Open())
+        var start = dest.Count == 0 ? 0 : 1;
+        for (var i = start; i <= steps; i++)
         {
-            ctx.BeginFigure(start, isFilled: false);
-            ctx.ArcTo(end, new Size(radius, radius), 0, sweepDeg > 180, SweepDirection.Clockwise);
-            ctx.EndFigure(isClosed: false);
+            dest.Add(Lerp(a, b, (double)i / steps));
         }
-        context.DrawGeometry(null, pen, geometry);
+    }
+
+    private static void AppendQuadBezier(List<Point> dest, Point p0, Point p1, Point p2, int steps)
+    {
+        for (var i = 1; i <= steps; i++)
+        {
+            var t = (double)i / steps;
+            var u = 1 - t;
+            var x = (u * u * p0.X) + (2 * u * t * p1.X) + (t * t * p2.X);
+            var y = (u * u * p0.Y) + (2 * u * t * p1.Y) + (t * t * p2.Y);
+            dest.Add(new Point(x, y));
+        }
+    }
+
+    private static Point MoveTowards(Point from, Point to, double distance)
+    {
+        var d = Distance(from, to);
+        if (d < 1e-6)
+        {
+            return from;
+        }
+        return Lerp(from, to, Math.Min(1.0, distance / d));
     }
 
     private static IBrush BuildAbsoluteGradient(IBrush? source, Rect box, Color fallback)
     {
-        // Theme gradients use relative points; a partially drawn Z would make them shift with the
-        // geometry bounds, so the stops are re-anchored to a fixed box.
         var brush = new LinearGradientBrush
         {
             StartPoint = new RelativePoint(box.TopLeft, RelativeUnit.Absolute),
@@ -649,7 +1022,6 @@ public sealed class ZConnectButton : Button, ICustomHitTest
     private static Color WithAlpha(Color color, double factor)
     {
         var alpha = (byte)Math.Clamp(color.A * factor, 0, 255);
-        // Glow resources are already translucent; make sure the glow stays visible.
         if (color.A < 128)
         {
             alpha = (byte)Math.Clamp(255 * factor, 0, 255);

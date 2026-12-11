@@ -67,7 +67,12 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
         dotDisconnected.IsVisible = !connected;
 
         var action = connected ? ResUI.DashDisconnect : ResUI.DashConnect;
-        txtPowerAction.Text = state == ZConnectState.Connecting ? ResUI.DashConnecting : action;
+        txtPowerAction.Text = state switch
+        {
+            ZConnectState.Connecting => ResUI.DashConnecting,
+            ZConnectState.Connected or ZConnectState.Error => "Потяните назад — отключить",
+            _ => "Потяните по Z — подключить",
+        };
         ToolTip.SetTip(btnPower, action);
         AutomationProperties.SetName(btnPower, action);
     }
