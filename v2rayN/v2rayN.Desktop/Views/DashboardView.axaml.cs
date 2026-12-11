@@ -35,9 +35,10 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
             this.WhenAnyValue(
                     v => v.ViewModel!.StatusBarViewModel.BlConnected,
                     v => v.ViewModel!.StatusBarViewModel.IsConnecting,
-                    (connected, connecting) => (connected, connecting))
+                    v => v.ViewModel!.ConnectionFaultViewModel.HasFault,
+                    (connected, connecting, fault) => (connected, connecting, fault))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(t => UpdateConnectionVisuals(t.connected, t.connecting))
+                .Subscribe(t => UpdateConnectionVisuals(t.connected, t.connecting, t.fault))
                 .DisposeWith(disposables);
 
             this.WhenAnyValue(v => v.ViewModel!.StatusBarViewModel.ActiveServerDelay)
@@ -53,11 +54,12 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
         });
     }
 
-    private void UpdateConnectionVisuals(bool connected, bool connecting)
+    private void UpdateConnectionVisuals(bool connected, bool connecting, bool fault)
     {
-        var state = connected
-            ? ZConnectState.Connected
-            : connecting ? ZConnectState.Connecting : ZConnectState.Disconnected;
+        // A detected connection fault (see ConnectionDiagnostics) paints the Z amber while connected.
+        var state = connecting
+            ? ZConnectState.Connecting
+            : connected ? (fault ? ZConnectState.Error : ZConnectState.Connected) : ZConnectState.Disconnected;
         btnPower.State = state;
 
         badgeConnection.Classes.Set("Connected", connected);

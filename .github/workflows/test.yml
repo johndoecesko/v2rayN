@@ -1,6 +1,7 @@
 name: Code Test
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - master
