@@ -66,7 +66,7 @@ jobs:
         if [[ "$INPUT_TARGET" == "windows-desktop" ]]; then
           rename_suffix="-desktop${rename_suffix}"
         fi
-        final_package_file="${package_dir}${rename_suffix}.zip"
+        final_package_file="Tropa-${Target}-${Arch}${rename_suffix}.zip"
 
         {
           echo "build_artifact_name=${build_artifact_name}"
@@ -92,11 +92,10 @@ jobs:
         7z a -tZip "${{ steps.package-vars.outputs.package_file }}" "${{ steps.package-vars.outputs.package_dir }}" -mx1
 
     - name: Rename package archive
-      if: steps.package-vars.outputs.rename_suffix != ''
       shell: bash
       run: |
         mv "${{ steps.package-vars.outputs.package_file }}" \
-          "${{ steps.package-vars.outputs.package_dir }}${{ steps.package-vars.outputs.rename_suffix }}.zip"
+          "${{ steps.package-vars.outputs.final_package_file }}"
 
     - name: Upload zip artifact
       uses: actions/upload-artifact@v7

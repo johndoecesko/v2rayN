@@ -81,10 +81,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $expected = foreach ($arch in @('86', '64', 'arm64')) {
             foreach ($flavor in @('', '-desktop')) {
-              "v2rayN-windows-${arch}${flavor}.exe"
+              "Tropa-windows-${arch}${flavor}.exe"
             }
           }
-          $all = @(Get-ChildItem -LiteralPath dist -File -Filter 'v2rayN-windows-*.exe')
+          $all = @(Get-ChildItem -LiteralPath dist -File -Filter 'Tropa-windows-*.exe')
           if ($all.Count -ne 6) {
             throw "Expected 6 installers, found $($all.Count)."
           }
@@ -103,7 +103,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release-windows-installers
-          path: dist/v2rayN-windows-*.exe
+          path: dist/Tropa-windows-*.exe
           if-no-files-found: error
           compression-level: 0
 
@@ -120,6 +120,6 @@ jobs:
     with:
       release_tag: ${{ inputs.release_tag }}
       artifact_name: release-windows-installers
-      file_pattern: "v2rayN-windows-${{ matrix.arch == 'x86' && '86' || matrix.arch == 'x64' && '64' || 'arm64' }}${{ matrix.flavor == 'desktop' && '-desktop' || '' }}.exe"
+      file_pattern: "Tropa-windows-${{ matrix.arch == 'x86' && '86' || matrix.arch == 'x64' && '64' || 'arm64' }}${{ matrix.flavor == 'desktop' && '-desktop' || '' }}.exe"
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}

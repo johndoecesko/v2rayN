@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet('all', 'x64', 'x86', 'i386', 'arm64')]
     [string]$Arch = 'all',
@@ -202,8 +202,8 @@ function Build-MsiFileGraph([string]$SourceRoot) {
             }
         }
     }
-    if (@($fileRecords | Where-Object { $_.Rel -ieq 'v2rayN.exe' }).Count -ne 1) {
-        throw 'Publish output does not contain v2rayN.exe at the root'
+    if (@($fileRecords | Where-Object { $_.Rel -ieq 'Tropa.exe' }).Count -ne 1) {
+        throw 'Publish output does not contain Tropa.exe at the root'
     }
     $dirRefs = [System.Collections.Generic.List[string]]::new()
     foreach ($key in @($directoryNames.Keys | Sort-Object @{ Expression = { $_.Split('\').Count } }, @{ Expression = { $_ } })) {
@@ -559,7 +559,7 @@ try {
                 '-o', $out
             )
             Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $out 'LICENSE.txt') -Force
-            Assert-Machine (Join-Path $out 'v2rayN.exe') $map.Machine
+            Assert-Machine (Join-Path $out 'Tropa.exe') $map.Machine
             Assert-Machine (Join-Path $out 'AmazTool.exe') $map.Machine
             $binDest = Join-Path $out 'bin'
             New-Item -ItemType Directory -Force -Path $binDest | Out-Null
@@ -572,7 +572,7 @@ try {
             $graph = Build-MsiFileGraph $out
             Write-Host "MSI files: $($graph.Count) (all files are upgradeable)"
             $flavorLabel = if ($flavor -eq 'wpf') { 'WPF' } else { 'Desktop' }
-            $folderName = if ($flavor -eq 'wpf') { 'v2rayN' } else { 'v2rayN Desktop' }
+            $folderName = if ($flavor -eq 'wpf') { 'Tropa' } else { 'Tropa Desktop' }
             $regKey = "Software\v2rayN\Installer\$flavor\$arch"
             $msiGuid = $ids["$flavor/$arch"][0]
             $bundleGuid = $ids["$flavor/$arch"][1]
@@ -611,7 +611,7 @@ try {
   <Package Name="{{NAME}}" Manufacturer="2dust" Version="{{VERSION}}" UpgradeCode="{{MSIGUID}}" Scope="perMachine" InstallerVersion="500" Language="1033">
     <MediaTemplate EmbedCab="yes" />
     <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of Tropa is installed." />
-    <util:CloseApplication Id="CloseV2rayN" Target="v2rayN.exe" CloseMessage="yes" PromptToContinue="yes" Description="Save your changes and close Tropa before continuing." Timeout="20" RebootPrompt="yes" />
+    <util:CloseApplication Id="CloseV2rayN" Target="Tropa.exe" CloseMessage="yes" PromptToContinue="yes" Description="Save your changes and close Tropa before continuing." Timeout="20" RebootPrompt="yes" />
     <Property Id="CREATE_DESKTOP_SHORTCUT" Value="1" Secure="yes" />
     <Property Id="CREATE_STARTMENU_SHORTCUT" Value="1" Secure="yes" />
     <Property Id="PREVIOUS_DIR" Secure="yes"><RegistrySearch Id="FindPreviousDir" Root="HKLM" Key="{{REGKEY}}" Name="InstallDir" Type="raw" /></Property>
@@ -648,11 +648,11 @@ try {
       <RemoveFolder Id="RemoveAppFolder" On="uninstall" />
     </Component>
     <Component Id="DesktopLink" Directory="DesktopFolder" Guid="*">
-      <Shortcut Id="DesktopShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]v2rayN.exe" WorkingDirectory="INSTALLFOLDER" />
+      <Shortcut Id="DesktopShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]Tropa.exe" WorkingDirectory="INSTALLFOLDER" />
       <RegistryValue Root="HKLM" Key="{{REGKEY}}" Name="DesktopLink" Value="1" Type="integer" KeyPath="yes" />
     </Component>
     <Component Id="StartMenuLink" Directory="V2RAYNMENU" Guid="*">
-      <Shortcut Id="StartMenuShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]v2rayN.exe" WorkingDirectory="INSTALLFOLDER" />
+      <Shortcut Id="StartMenuShortcut" Name="{{SHORTCUT_NAME}}" Target="[INSTALLFOLDER]Tropa.exe" WorkingDirectory="INSTALLFOLDER" />
       <RemoveFolder Id="RemoveMenu" On="uninstall" />
       <RegistryValue Root="HKLM" Key="{{REGKEY}}" Name="StartMenuLink" Value="1" Type="integer" KeyPath="yes" />
     </Component>
@@ -703,7 +703,7 @@ try {
     <SetVariable Id="RestoreDesktop" Variable="CreateDesktopShortcut" Type="numeric" Value="[PreviousDesktopEnabled]" Condition='PreviousDesktopEnabled = "0" OR PreviousDesktopEnabled = "1"' After="GetDesktop" />
     <SetVariable Id="RestoreStart" Variable="CreateStartMenuShortcut" Type="numeric" Value="[PreviousStartMenuEnabled]" Condition='PreviousStartMenuEnabled = "0" OR PreviousStartMenuEnabled = "1"' After="GetStart" />
     <BootstrapperApplication>
-      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLargeLicense" ThemeFile="{{THEME}}" LocalizationFile="{{LOCALIZATION}}" LogoFile="{{LOGO}}" LicenseUrl="" ShowVersion="yes" LaunchTarget="[InstallFolder]\v2rayN.exe" SuppressRepair="no" SuppressOptionsUI="no" />
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLargeLicense" ThemeFile="{{THEME}}" LocalizationFile="{{LOCALIZATION}}" LogoFile="{{LOGO}}" LicenseUrl="" ShowVersion="yes" LaunchTarget="[InstallFolder]\Tropa.exe" SuppressRepair="no" SuppressOptionsUI="no" />
 {{LOCALPAYLOADS}}
     </BootstrapperApplication>
     <Chain>
@@ -722,7 +722,7 @@ try {
             [System.IO.File]::WriteAllText($bundleSource, $bundleText, [System.Text.UTF8Encoding]::new($false))
             $archSuffix = @{ x64='64'; x86='86'; arm64='arm64' }[$arch]
             $desktopSuffix = if ($flavor -eq 'desktop') { '-desktop' } else { '' }
-            $fileName = "v2rayN-windows-$archSuffix$desktopSuffix.exe"
+            $fileName = "Tropa-windows-$archSuffix$desktopSuffix.exe"
             $setup = Join-Path $dist $fileName
             $script:Stage = "Building $flavor $arch native EXE installer"
             Run $wix @('build',$bundleSource,'-arch',$map.Wix,'-ext','WixToolset.Util.wixext','-ext','WixToolset.BootstrapperApplications.wixext','-o',$setup)
