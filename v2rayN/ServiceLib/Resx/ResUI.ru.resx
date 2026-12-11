@@ -2163,4 +2163,154 @@
   <data name="DashUpdateSubs" xml:space="preserve">
     <value>Обновить подписки</value>
   </data>
+  <data name="SubUsageFormat" xml:space="preserve">
+    <value>Использовано {0}</value>
+  </data>
+  <data name="SubExpiresFormat" xml:space="preserve">
+    <value>до {0}</value>
+  </data>
+  <data name="SubExpired" xml:space="preserve">
+    <value>Подписка истекла</value>
+  </data>
+  <data name="SubRemainingFormat" xml:space="preserve">
+    <value>Осталось {0}</value>
+  </data>
+  <data name="SubDaysLeftFormat" xml:space="preserve">
+    <value>{0} дн.</value>
+  </data>
+  <data name="SubUnlimited" xml:space="preserve">
+    <value>Безлимит</value>
+  </data>
+  <data name="SubTrafficUnits" xml:space="preserve">
+    <value>Б|КБ|МБ|ГБ|ТБ|ПБ</value>
+  </data>
+  <data name="LvSubUsage" xml:space="preserve">
+    <value>Трафик / срок</value>
+  </data>
+  <data name="menuSubSupport" xml:space="preserve">
+    <value>Поддержка провайдера</value>
+  </data>
+  <data name="MsgSubscriptionRetryUserAgent" xml:space="preserve">
+    <value>Серверы не получены, повтор с User-Agent {0}</value>
+  </data>
+  <data name="MsgSubscriptionUserAgentSucceeded" xml:space="preserve">
+    <value>Подписка получена с User-Agent {0}</value>
+  </data>
+  <data name="ConnFaultTimeoutTitle" xml:space="preserve">
+    <value>Сервер не отвечает</value>
+  </data>
+  <data name="ConnFaultTimeoutHint" xml:space="preserve">
+    <value>Возможно, его IP заблокирован. Попробуйте другой сервер или обновите подписку.</value>
+  </data>
+  <data name="ConnFaultRefusedTitle" xml:space="preserve">
+    <value>Сервер отклонил подключение</value>
+  </data>
+  <data name="ConnFaultRefusedHint" xml:space="preserve">
+    <value>На этом порту ничего не слушает — проверьте порт или выберите другой сервер.</value>
+  </data>
+  <data name="ConnFaultResetTitle" xml:space="preserve">
+    <value>Соединение сбрасывается</value>
+  </data>
+  <data name="ConnFaultResetHint" xml:space="preserve">
+    <value>Похоже на блокировку DPI. Попробуйте сервер с REALITY или другим транспортом.</value>
+  </data>
+  <data name="ConnFaultDnsFailedTitle" xml:space="preserve">
+    <value>Адрес сервера не найден</value>
+  </data>
+  <data name="ConnFaultDnsFailedHint" xml:space="preserve">
+    <value>Домен не разрешается в IP — проверьте адрес сервера или смените DNS в настройках.</value>
+  </data>
+  <data name="ConnFaultTlsHandshakeTitle" xml:space="preserve">
+    <value>Ошибка TLS-рукопожатия</value>
+  </data>
+  <data name="ConnFaultTlsHandshakeHint" xml:space="preserve">
+    <value>Проверьте SNI, fingerprint и ALPN сервера или выберите другой сервер.</value>
+  </data>
+  <data name="ConnFaultRealityFailedTitle" xml:space="preserve">
+    <value>Ошибка REALITY</value>
+  </data>
+  <data name="ConnFaultRealityFailedHint" xml:space="preserve">
+    <value>Проверьте publicKey, shortId и SNI — или подключение перехватывается.</value>
+  </data>
+  <data name="ConnFaultCertificateInvalidTitle" xml:space="preserve">
+    <value>Недоверенный сертификат сервера</value>
+  </data>
+  <data name="ConnFaultCertificateInvalidHint" xml:space="preserve">
+    <value>Сертификат просрочен или выдан на другое имя — проверьте SNI или обратитесь к провайдеру.</value>
+  </data>
+  <data name="ConnFaultAuthFailedTitle" xml:space="preserve">
+    <value>Сервер не принял учётные данные</value>
+  </data>
+  <data name="ConnFaultAuthFailedHint" xml:space="preserve">
+    <value>Проверьте UUID, пароль или метод шифрования — возможно, подписка устарела.</value>
+  </data>
+  <data name="ConnFaultTransportNotFoundTitle" xml:space="preserve">
+    <value>Путь транспорта не найден</value>
+  </data>
+  <data name="ConnFaultTransportNotFoundHint" xml:space="preserve">
+    <value>Сервер ответил 404 — проверьте path, host и serviceName для ws/xhttp/grpc.</value>
+  </data>
+  <data name="ConnFaultPortBusyTitle" xml:space="preserve">
+    <value>Локальный порт занят</value>
+  </data>
+  <data name="ConnFaultPortBusyHint" xml:space="preserve">
+    <value>Порт прокси занят другой программой — закройте её или смените локальный порт в настройках.</value>
+  </data>
+  <data name="ConnFaultConfigInvalidTitle" xml:space="preserve">
+    <value>Ядро не запустилось</value>
+  </data>
+  <data name="ConnFaultConfigInvalidHint" xml:space="preserve">
+    <value>Конфигурация отклонена — подробности в журнале; попробуйте заново импортировать сервер.</value>
+  </data>
+  <data name="ConnFaultNoTrafficTitle" xml:space="preserve">
+    <value>Трафик не проходит</value>
+  </data>
+  <data name="ConnFaultNoTrafficHint" xml:space="preserve">
+    <value>Ядро работает, но проверочный запрос не прошёл. Попробуйте другой сервер или обновите подписку.</value>
+  </data>
+  <data name="ConnFaultRetry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="ConnFaultOtherServer" xml:space="preserve">
+    <value>Другой сервер</value>
+  </data>
+  <data name="ConnFaultLogs" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="DashConnecting" xml:space="preserve">
+    <value>Подключение…</value>
+  </data>
+  <data name="LatencyMs" xml:space="preserve">
+    <value>{0} мс</value>
+  </data>
+  <data name="LatencyTimeout" xml:space="preserve">
+    <value>нет ответа</value>
+  </data>
+  <data name="LatencyUntested" xml:space="preserve">
+    <value>Не проверен</value>
+  </data>
+  <data name="ImportAddedServers" xml:space="preserve">
+    <value>Добавлено серверов: {0}</value>
+  </data>
+  <data name="ImportNothingFound" xml:space="preserve">
+    <value>Не найдено серверов или подписок для импорта</value>
+  </data>
+  <data name="ImportClipboardEmpty" xml:space="preserve">
+    <value>Буфер обмена пуст</value>
+  </data>
+  <data name="DropOverlayHint" xml:space="preserve">
+    <value>Отпустите, чтобы добавить сервер</value>
+  </data>
+  <data name="DropOverlaySubHint" xml:space="preserve">
+    <value>Ссылки, URL подписки, файлы конфигурации или изображения с QR-кодом</value>
+  </data>
+  <data name="SubUpdatedToast" xml:space="preserve">
+    <value>Подписки обновлены</value>
+  </data>
+  <data name="SubUpdateFailedToast" xml:space="preserve">
+    <value>Не удалось обновить подписки, подробности в журнале</value>
+  </data>
+  <data name="CopiedToClipboard" xml:space="preserve">
+    <value>Скопировано в буфер обмена</value>
+  </data>
 </root>

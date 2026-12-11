@@ -59,6 +59,8 @@ public partial class MainWindow
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.ConnectionStateDisplay, v => v.txtConnectionState.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.ConnectionSummaryDisplay, v => v.txtConnectionSummary.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.RunningInfoDisplay, v => v.txtConnectionInfo.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.ConnectionFaultViewModel.FaultTitle, v => v.txtConnectionFault.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.ConnectionFaultViewModel.FaultHint, v => v.txtConnectionFault.ToolTip).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.BlConnected, v => v.iconConnected.Visibility, connected => connected ? Visibility.Visible : Visibility.Collapsed).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.BlConnected, v => v.iconDisconnected.Visibility, connected => connected ? Visibility.Collapsed : Visibility.Visible).DisposeWith(disposables);
 
@@ -180,9 +182,9 @@ public partial class MainWindow
         });
     }
 
-    private async Task DelegateSnackMsg(string content)
+    private async Task DelegateSnackMsg(SnackMessage msg)
     {
-        MainSnackbar.MessageQueue?.Enqueue(content);
+        MainSnackbar.MessageQueue?.Enqueue(msg.Content);
         await Task.CompletedTask;
     }
 

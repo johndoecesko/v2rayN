@@ -1,8 +1,13 @@
+using Avalonia.Automation;
+using v2rayN.Desktop.Controls;
+
 namespace v2rayN.Desktop.Views;
 
 public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
 {
     public event Action? NavigateToServersRequested;
+
+    public event Action? NavigateToLogsRequested;
 
     public DashboardView()
     {
@@ -15,6 +20,8 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
         }
 
         btnChooseServer.Click += (_, _) => NavigateToServersRequested?.Invoke();
+        btnFaultOtherServer.Click += (_, _) => NavigateToServersRequested?.Invoke();
+        btnFaultLogs.Click += (_, _) => NavigateToLogsRequested?.Invoke();
 
         this.WhenActivated(disposables =>
         {
@@ -25,9 +32,18 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
 
             speedGraph.SetSamples(ViewModel.StatusBarViewModel.GetSpeedHistory());
 
-            this.WhenAnyValue(v => v.ViewModel!.StatusBarViewModel.BlConnected)
+            this.WhenAnyValue(
+                    v => v.ViewModel!.StatusBarViewModel.BlConnected,
+                    v => v.ViewModel!.StatusBarViewModel.IsConnecting,
+                    v => v.ViewModel!.ConnectionFaultViewModel.HasFault,
+                    (connected, connecting, fault) => (connected, connecting, fault))
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .Subscribe(UpdateConnectionVisuals)
+                .Subscribe(t => UpdateConnectionVisuals(t.connected, t.connecting, t.fault))
+                .DisposeWith(disposables);
+
+            this.WhenAnyValue(v => v.ViewModel!.StatusBarViewModel.ActiveServerDelay)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
+                .Subscribe(UpdateSignalBars)
                 .DisposeWith(disposables);
 
             ViewModel.StatusBarViewModel.SpeedSampleReceived
@@ -38,14 +54,53 @@ public partial class DashboardView : ReactiveUserControl<MainWindowViewModel>
         });
     }
 
-    private void UpdateConnectionVisuals(bool connected)
+    private void UpdateConnectionVisuals(bool connected, bool connecting, bool fault)
     {
-        glowRing.Classes.Set("Connected", connected);
-        btnPower.Classes.Set("Connected", connected);
+        // A detected connection fault (see ConnectionDiagnostics) paints the Z amber while connected.
+        var state = connecting
+            ? ZConnectState.Connecting
+            : connected ? (fault ? ZConnectState.Error : ZConnectState.Connected) : ZConnectState.Disconnected;
+        btnPower.State = state;
+
         badgeConnection.Classes.Set("Connected", connected);
-        pnlSignalBars.Classes.Set("SignalActive", connected);
         dotConnected.IsVisible = connected;
         dotDisconnected.IsVisible = !connected;
-        txtPowerAction.Text = connected ? ResUI.DashDisconnect : ResUI.DashConnect;
+
+        var action = connected ? ResUI.DashDisconnect : ResUI.DashConnect;
+        txtPowerAction.Text = state == ZConnectState.Connecting ? ResUI.DashConnecting : action;
+        ToolTip.SetTip(btnPower, action);
+        AutomationProperties.SetName(btnPower, action);
+    }
+
+    /// <summary>
+    /// Hero signal bars from the active server delay: 4 bars &lt; 150 ms, 3 &lt; 300, 2 &lt; 600,
+    /// 1 otherwise; none (grey) when the server is untested (0) or timed out (&lt; 0).
+    /// </summary>
+    private void UpdateSignalBars(int delay)
+    {
+        var level = delay switch
+        {
+            <= 0 => 0,
+            < 150 => 4,
+            < 300 => 3,
+            < 600 => 2,
+            _ => 1,
+        };
+
+        var bars = new[] { sigBar1, sigBar2, sigBar3, sigBar4 };
+        for (var i = 0; i < bars.Length; i++)
+        {
+            bars[i].Classes.Set("On", i < level);
+        }
+        pnlSignalBars.Classes.Set("SignalGood", level >= 3);
+        pnlSignalBars.Classes.Set("SignalFair", level == 2);
+        pnlSignalBars.Classes.Set("SignalPoor", level == 1);
+
+        ToolTip.SetTip(pnlSignalBars, delay switch
+        {
+            0 => ResUI.LatencyUntested,
+            < 0 => ResUI.LatencyTimeout,
+            _ => string.Format(ResUI.LatencyMs, delay),
+        });
     }
 }

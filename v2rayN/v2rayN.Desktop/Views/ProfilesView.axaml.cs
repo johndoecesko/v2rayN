@@ -448,6 +448,7 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
             if (sender is MenuItem { CommandParameter: string text } && !text.IsNullOrEmpty())
             {
                 await AvaUtils.SetClipboardData(this, text);
+                NoticeManager.Instance.EnqueueSuccess(ResUI.CopiedToClipboard);
             }
         }
         catch

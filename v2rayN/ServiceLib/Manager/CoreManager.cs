@@ -18,6 +18,9 @@ public class CoreManager
     private Func<bool, string, Task>? _updateFunc;
     private const string _tag = "CoreHandler";
 
+    /// <summary>True while the main proxy core process is alive.</summary>
+    public bool IsCoreRunning => _processService is { HasExited: false };
+
     public async Task Init(Config config, Func<bool, string, Task> updateFunc)
     {
         _config = config;
@@ -64,6 +67,7 @@ public class CoreManager
     /// <param name="preContext">Optional pre-socks context passed to <see cref="CoreStartPreService"/>.</param>
     public async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
     {
+        ConnectionFaultManager.Instance.Reset();
         if (mainContext == null)
         {
             await UpdateFunc(false, ResUI.CheckServerSettings);
@@ -75,6 +79,7 @@ public class CoreManager
         var result = await CoreConfigHandler.GenerateClientConfig(mainContext, fileName);
         if (result.Success != true)
         {
+            ConnectionFaultManager.Instance.ReportCoreStartFailed();
             await UpdateFunc(true, result.Msg);
             return;
         }
@@ -84,6 +89,8 @@ public class CoreManager
         await UpdateFunc(false, string.Format(ResUI.StartService, DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")));
         await CoreStop();
         await Task.Delay(100);
+        // Drop anything the previous core printed while it was being stopped.
+        ConnectionFaultManager.Instance.Reset();
 
         if (Utils.IsWindows() && (mainContext?.IsTunEnabled == true || preContext?.IsTunEnabled == true))
         {
@@ -93,6 +100,7 @@ public class CoreManager
 
         if (!await CoreStart(mainContext))
         {
+            ConnectionFaultManager.Instance.ReportCoreStartFailed();
             return;
         }
 
@@ -242,6 +250,16 @@ public class CoreManager
         await _updateFunc?.Invoke(notify, msg);
     }
 
+    /// <summary>
+    /// Output callback for the long-running proxy cores (not speed tests): forwards to the log
+    /// view like <see cref="UpdateFunc"/> and feeds the connection diagnostics.
+    /// </summary>
+    private async Task CoreOutputFunc(bool notify, string msg)
+    {
+        ConnectionFaultManager.Instance.ReportCoreOutput(msg);
+        await UpdateFunc(notify, msg);
+    }
+
     private static async Task WaitForProxyPort(CoreConfigContext? preContext)
     {
         if (preContext is null)
@@ -343,11 +361,12 @@ public class CoreManager
                 && ShouldRunAsSudo(isTunLaunch, coreInfo.CoreType, Utils.IsNonWindows()))
             {
                 _linuxSudo = true;
-                await CoreAdminManager.Instance.Init(_config, _updateFunc);
+                await CoreAdminManager.Instance.Init(_config, CoreOutputFunc);
                 return await CoreAdminManager.Instance.RunProcessAsLinuxSudo(fileName, coreInfo, configPath);
             }
 
-            return await RunProcessNormal(fileName, coreInfo, configPath, displayLog);
+            // mayNeedSudo is only set for the main and TUN pre-service cores, never for speed tests.
+            return await RunProcessNormal(fileName, coreInfo, configPath, displayLog, mayNeedSudo);
         }
         catch (Exception ex)
         {
@@ -357,7 +376,7 @@ public class CoreManager
         }
     }
 
-    private async Task<ProcessService?> RunProcessNormal(string fileName, CoreInfo? coreInfo, string configPath, bool displayLog)
+    private async Task<ProcessService?> RunProcessNormal(string fileName, CoreInfo? coreInfo, string configPath, bool displayLog, bool trackDiagnostics = false)
     {
         var environmentVars = new Dictionary<string, string>();
         foreach (var kv in coreInfo.Environment)
@@ -372,7 +391,7 @@ public class CoreManager
             displayLog: displayLog,
             redirectInput: false,
             environmentVars: environmentVars,
-            updateFunc: _updateFunc
+            updateFunc: trackDiagnostics ? new Func<bool, string, Task>(CoreOutputFunc) : _updateFunc
         );
 
         await procService.StartAsync();

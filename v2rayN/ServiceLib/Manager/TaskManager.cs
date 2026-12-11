@@ -110,8 +110,10 @@ public class TaskManager
                 }
             });
             await handler.UpdateProcess(item.Id);
-            item.UpdateTime = updateTime;
-            await ConfigDbHandler.AddSubItem(item);
+            // Re-read: the update may have changed remarks/interval from provider metadata.
+            var updated = await ConfigDbQuery.GetSubItem(item.Id) ?? item;
+            updated.UpdateTime = updateTime;
+            await ConfigDbHandler.AddSubItem(updated);
             await Task.Delay(1000);
         }
     }

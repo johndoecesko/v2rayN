@@ -38,4 +38,39 @@ public class SubItem
     public ECoreType? CustomCoreType { get; set; }
 
     public string? PreResolver { get; set; }
+
+    #region Provider metadata (response headers of the subscription URL)
+
+    public long? UploadBytes { get; set; }
+
+    public long? DownloadBytes { get; set; }
+
+    /// <summary>Traffic quota in bytes; 0 means unlimited.</summary>
+    public long? TotalBytes { get; set; }
+
+    /// <summary>Expiry as unix seconds.</summary>
+    public long? ExpireAt { get; set; }
+
+    public string? ProfileTitle { get; set; }
+
+    public string? SupportUrl { get; set; }
+
+    public string? WebPageUrl { get; set; }
+
+    /// <summary>Unix seconds of the last update that carried metadata.</summary>
+    public long? MetaUpdatedAt { get; set; }
+
+    [Ignore]
+    [JsonIgnore]
+    public string UsageDisplay => SubscriptionMetadataFormatter.FormatUsage(this, DateTimeOffset.Now);
+
+    [Ignore]
+    [JsonIgnore]
+    public bool IsUsageWarning => SubscriptionMetadataFormatter.IsWarning(this, DateTimeOffset.Now);
+
+    [Ignore]
+    [JsonIgnore]
+    public bool HasSupportUrl => SupportUrl.IsNotEmpty();
+
+    #endregion Provider metadata
 }

@@ -218,6 +218,47 @@
                 <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
                 <ContentControl x:Name="contentMain" Margin="16,16,16,10" />
             </DockPanel>
+
+            <!--  Drag-and-drop import overlay (shown while an external drag is over the window)  -->
+            <Panel
+                x:Name="dropOverlay"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Background="{DynamicResource TropaDropOverlayBg}"
+                IsHitTestVisible="False"
+                IsVisible="False">
+                <Rectangle
+                    Margin="18"
+                    RadiusX="16"
+                    RadiusY="16"
+                    Stroke="{DynamicResource TropaPrimaryBrush}"
+                    StrokeDashArray="6,4"
+                    StrokeThickness="2" />
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+                    <PathIcon
+                        Width="40"
+                        Height="40"
+                        HorizontalAlignment="Center"
+                        Data="{StaticResource IconClipboard}"
+                        Foreground="{DynamicResource TropaPrimaryBrush}" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TropaTitleTextBrush}"
+                        Text="{x:Static resx:ResUI.DropOverlayHint}" />
+                    <TextBlock
+                        MaxWidth="440"
+                        HorizontalAlignment="Center"
+                        Foreground="{DynamicResource TropaSubtleTextBrush}"
+                        Text="{x:Static resx:ResUI.DropOverlaySubHint}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Panel>
         </Grid>
     </dialogHost:DialogHost>
 </Window>
