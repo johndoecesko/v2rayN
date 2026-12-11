@@ -312,6 +312,10 @@ public partial class MainWindowViewModel : MyReactiveObject
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeAsync(async req => await UpdateSubscriptionProcess(req.SubId, req.BlProxy));
 
+        ProfilesViewModel.DelayMeasured
+            .AsObservable()
+            .Subscribe(res => StatusBarViewModel.SetActiveServerDelay(res.IndexId, res.Delay));
+
         var vmReloadRequestedList = new List<IObservable<RxVoid>>
         {
             ProfilesViewModel.ReloadRequested.AsObservable(),
@@ -395,6 +399,18 @@ public partial class MainWindowViewModel : MyReactiveObject
     private async Task UpdateTaskHandler(bool success, string msg)
     {
         NoticeManager.Instance.SendMessageEx(msg);
+        // SubscriptionHandler reports the bare MsgUpdateSubscriptionEnd text only once, at the very end.
+        if (msg == ResUI.MsgUpdateSubscriptionEnd)
+        {
+            if (success)
+            {
+                NoticeManager.Instance.EnqueueSuccess(ResUI.SubUpdatedToast);
+            }
+            else
+            {
+                NoticeManager.Instance.EnqueueError(ResUI.SubUpdateFailedToast);
+            }
+        }
         if (success)
         {
             await RefreshServersDispatcherAsync();
@@ -514,22 +530,101 @@ public partial class MainWindowViewModel : MyReactiveObject
             var result = await ReadTextFromClipboardInteraction.HandleSafe(RxVoid.Default);
             if (result.IsNullOrEmpty())
             {
-                NoticeManager.Instance.Enqueue(ResUI.OperationFailed);
+                NoticeManager.Instance.EnqueueWarning(ResUI.ImportClipboardEmpty);
                 return;
             }
             stringData = result;
         }
         var ret = await ConfigDbHandler.AddBatchServers(stringData, _config.SubIndexId, false);
-        if (ret > 0)
+        await ReportImportResultAsync(ret);
+    }
+
+    /// <summary>
+    /// Shared tail of every import path: refreshes lists and shows a typed toast
+    /// («Добавлено серверов: N» on success, an error otherwise).
+    /// </summary>
+    private async Task ReportImportResultAsync(int count, string? failMessage = null)
+    {
+        if (count > 0)
         {
             await RefreshSubscriptions();
             await RefreshServersDispatcherAsync();
-            NoticeManager.Instance.Enqueue(string.Format(ResUI.SuccessfullyImportedServerViaClipboard, ret));
+            NoticeManager.Instance.EnqueueSuccess(string.Format(ResUI.ImportAddedServers, count));
         }
         else
         {
-            NoticeManager.Instance.Enqueue(ResUI.OperationFailed);
+            NoticeManager.Instance.EnqueueError(failMessage ?? ResUI.ImportNothingFound);
         }
+    }
+
+    private static readonly string[] DropTextExtensions = [".txt", ".json", ".yaml", ".yml", ".conf"];
+    private static readonly string[] DropImageExtensions = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"];
+    private const long DropMaxTextFileBytes = 8 * 1024 * 1024;
+
+    public static bool IsSupportedDropFile(string? path)
+    {
+        var ext = Path.GetExtension(path ?? string.Empty).ToLowerInvariant();
+        return DropTextExtensions.Contains(ext) || DropImageExtensions.Contains(ext);
+    }
+
+    /// <summary>
+    /// Drag-and-drop import: share links / subscription URLs as text, config files
+    /// (.txt .json .yaml .yml .conf) and images with a QR code. Uses the same
+    /// <see cref="ConfigDbHandler.AddBatchServers"/> path as the clipboard import.
+    /// </summary>
+    public async Task ImportFromDropAsync(string? text, IReadOnlyList<string>? filePaths)
+    {
+        var total = 0;
+        var sawQrImage = false;
+
+        if (filePaths is { Count: > 0 })
+        {
+            foreach (var path in filePaths)
+            {
+                var ext = Path.GetExtension(path).ToLowerInvariant();
+                string? data = null;
+                try
+                {
+                    if (DropImageExtensions.Contains(ext))
+                    {
+                        sawQrImage = true;
+                        data = await Task.Run(() => QRCodeUtils.ParseBarcode(path));
+                    }
+                    else if (DropTextExtensions.Contains(ext))
+                    {
+                        var info = new FileInfo(path);
+                        if (info.Exists && info.Length <= DropMaxTextFileBytes)
+                        {
+                            data = await File.ReadAllTextAsync(path);
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logging.SaveLog("ImportFromDrop", ex);
+                }
+
+                if (data.IsNullOrEmpty())
+                {
+                    continue;
+                }
+                var ret = await ConfigDbHandler.AddBatchServers(data, _config.SubIndexId, false);
+                if (ret > 0)
+                {
+                    total += ret;
+                }
+            }
+        }
+        else if (text.IsNotEmpty())
+        {
+            var ret = await ConfigDbHandler.AddBatchServers(text.Trim(), _config.SubIndexId, false);
+            if (ret > 0)
+            {
+                total += ret;
+            }
+        }
+
+        await ReportImportResultAsync(total, sawQrImage && total <= 0 ? ResUI.NoValidQRcodeFound : null);
     }
 
     public async Task AddServerViaScanAsync()
@@ -565,21 +660,12 @@ public partial class MainWindowViewModel : MyReactiveObject
     {
         if (result.IsNullOrEmpty())
         {
-            NoticeManager.Instance.Enqueue(ResUI.NoValidQRcodeFound);
+            NoticeManager.Instance.EnqueueWarning(ResUI.NoValidQRcodeFound);
         }
         else
         {
             var ret = await ConfigDbHandler.AddBatchServers(result, _config.SubIndexId, false);
-            if (ret > 0)
-            {
-                await RefreshSubscriptions();
-                await RefreshServersDispatcherAsync();
-                NoticeManager.Instance.Enqueue(ResUI.SuccessfullyImportedServerViaScan);
-            }
-            else
-            {
-                NoticeManager.Instance.Enqueue(ResUI.OperationFailed);
-            }
+            await ReportImportResultAsync(ret);
         }
     }
 

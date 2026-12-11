@@ -15,25 +15,29 @@
     Design.DataContext="{x:Static dd:DesignData.MainWindow}"
     mc:Ignorable="d">
     <UserControl.Styles>
-        <Style Selector="Border.HeroGlow">
-            <Setter Property="Width" Value="116" />
-            <Setter Property="Height" Value="116" />
-            <Setter Property="CornerRadius" Value="58" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="6" />
-        </Style>
-        <Style Selector="Border.HeroGlow.Connected">
-            <Setter Property="Background" Value="{DynamicResource TropaHeroGlowBrush}" />
-        </Style>
+        <!--  Signal bars: lit count follows the active server delay (see UpdateSignalBars)  -->
         <Style Selector="Rectangle.SignalBar">
             <Setter Property="Fill" Value="{DynamicResource TropaSubtleTextBrush}" />
-            <Setter Property="Opacity" Value="0.45" />
+            <Setter Property="Opacity" Value="0.3" />
             <Setter Property="RadiusX" Value="1" />
             <Setter Property="RadiusY" Value="1" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
         </Style>
-        <Style Selector="StackPanel.SignalActive Rectangle.SignalBar">
-            <Setter Property="Fill" Value="{DynamicResource TropaSuccessBrush}" />
+        <Style Selector="Rectangle.SignalBar.On">
             <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="StackPanel.SignalGood Rectangle.SignalBar.On">
+            <Setter Property="Fill" Value="{DynamicResource TropaSuccessBrush}" />
+        </Style>
+        <Style Selector="StackPanel.SignalFair Rectangle.SignalBar.On">
+            <Setter Property="Fill" Value="{DynamicResource TropaAmberBrush}" />
+        </Style>
+        <Style Selector="StackPanel.SignalPoor Rectangle.SignalBar.On">
+            <Setter Property="Fill" Value="{DynamicResource TropaDangerBrush}" />
         </Style>
     </UserControl.Styles>
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
@@ -46,15 +50,22 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Spacing="8">
-                        <Border x:Name="glowRing" Classes="HeroGlow">
-                            <Button
-                                x:Name="btnPower"
-                                Classes="PowerButton"
-                                Command="{Binding ToggleConnectionCmd}"
-                                ToolTip.Tip="{x:Static resx:ResUI.TbConnectionToggleTip}">
-                                <PathIcon Data="{StaticResource IconPower}" />
-                            </Button>
-                        </Border>
+                        <!--  Animated "Z" connect toggle; State is set in UpdateConnectionVisuals  -->
+                        <controls:ZConnectButton
+                            x:Name="btnPower"
+                            Width="128"
+                            Height="128"
+                            AccentBrush="{DynamicResource TropaBrandGradientBrush}"
+                            AutomationProperties.Name="{x:Static resx:ResUI.DashConnect}"
+                            Command="{Binding ToggleConnectionCmd}"
+                            DiscBrush="{DynamicResource TropaCardAltBg}"
+                            DiscHoverBrush="{DynamicResource TropaHoverBg}"
+                            GlowBrush="{DynamicResource TropaCyanBrush}"
+                            HoverRingBrush="{DynamicResource TropaPrimaryBrush}"
+                            IdleBrush="{DynamicResource TropaSubtleTextBrush}"
+                            RingIdleBrush="{DynamicResource TropaBrandRingIdleBrush}"
+                            ToolTip.Tip="{x:Static resx:ResUI.DashConnect}"
+                            WarningBrush="{DynamicResource TropaAmberBrush}" />
                         <TextBlock
                             x:Name="txtPowerAction"
                             HorizontalAlignment="Center"
@@ -111,12 +122,14 @@
                                 <StackPanel
                                     x:Name="pnlSignalBars"
                                     VerticalAlignment="Bottom"
+                                    Background="Transparent"
                                     Orientation="Horizontal"
-                                    Spacing="2">
-                                    <Rectangle Width="3" Height="5" VerticalAlignment="Bottom" Classes="SignalBar" />
-                                    <Rectangle Width="3" Height="8" VerticalAlignment="Bottom" Classes="SignalBar" />
-                                    <Rectangle Width="3" Height="11" VerticalAlignment="Bottom" Classes="SignalBar" />
-                                    <Rectangle Width="3" Height="14" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                    Spacing="2"
+                                    ToolTip.Tip="{x:Static resx:ResUI.LatencyUntested}">
+                                    <Rectangle x:Name="sigBar1" Width="3" Height="5" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                    <Rectangle x:Name="sigBar2" Width="3" Height="8" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                    <Rectangle x:Name="sigBar3" Width="3" Height="11" VerticalAlignment="Bottom" Classes="SignalBar" />
+                                    <Rectangle x:Name="sigBar4" Width="3" Height="14" VerticalAlignment="Bottom" Classes="SignalBar" />
                                 </StackPanel>
                                 <StackPanel Spacing="1">
                                     <TextBlock

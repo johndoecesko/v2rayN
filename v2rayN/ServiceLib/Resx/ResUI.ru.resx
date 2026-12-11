@@ -2163,4 +2163,40 @@
   <data name="DashUpdateSubs" xml:space="preserve">
     <value>Обновить подписки</value>
   </data>
+  <data name="DashConnecting" xml:space="preserve">
+    <value>Подключение…</value>
+  </data>
+  <data name="LatencyMs" xml:space="preserve">
+    <value>{0} мс</value>
+  </data>
+  <data name="LatencyTimeout" xml:space="preserve">
+    <value>нет ответа</value>
+  </data>
+  <data name="LatencyUntested" xml:space="preserve">
+    <value>Не проверен</value>
+  </data>
+  <data name="ImportAddedServers" xml:space="preserve">
+    <value>Добавлено серверов: {0}</value>
+  </data>
+  <data name="ImportNothingFound" xml:space="preserve">
+    <value>Не найдено серверов или подписок для импорта</value>
+  </data>
+  <data name="ImportClipboardEmpty" xml:space="preserve">
+    <value>Буфер обмена пуст</value>
+  </data>
+  <data name="DropOverlayHint" xml:space="preserve">
+    <value>Отпустите, чтобы добавить сервер</value>
+  </data>
+  <data name="DropOverlaySubHint" xml:space="preserve">
+    <value>Ссылки, URL подписки, файлы конфигурации или изображения с QR-кодом</value>
+  </data>
+  <data name="SubUpdatedToast" xml:space="preserve">
+    <value>Подписки обновлены</value>
+  </data>
+  <data name="SubUpdateFailedToast" xml:space="preserve">
+    <value>Не удалось обновить подписки, подробности в журнале</value>
+  </data>
+  <data name="CopiedToClipboard" xml:space="preserve">
+    <value>Скопировано в буфер обмена</value>
+  </data>
 </root>

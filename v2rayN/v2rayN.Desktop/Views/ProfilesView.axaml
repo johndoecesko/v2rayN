@@ -15,8 +15,42 @@
     Design.DataContext="{x:Static dd:DesignData.Profiles}"
     mc:Ignorable="d">
     <UserControl.Resources>
-        <conv:DelayColorConverter x:Key="DelayColorConverter" />
+        <conv:LatencyTierConverter x:Key="LatencyTierConverter" />
+        <conv:LatencyTextConverter x:Key="LatencyTextConverter" />
     </UserControl.Resources>
+    <UserControl.Styles>
+        <!--  Latency pill: soft background + coloured text  -->
+        <Style Selector="Border.LatencyPill">
+            <Setter Property="Background" Value="{DynamicResource TropaNeutralSoftBrush}" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinWidth" Value="48" />
+        </Style>
+        <Style Selector="Border.LatencyPill TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TropaSubtleTextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.LatencyPill.Good">
+            <Setter Property="Background" Value="{DynamicResource TropaSuccessSoftBrush}" />
+        </Style>
+        <Style Selector="Border.LatencyPill.Good TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TropaSuccessBrush}" />
+        </Style>
+        <Style Selector="Border.LatencyPill.Fair">
+            <Setter Property="Background" Value="{DynamicResource TropaAmberSoftBrush}" />
+        </Style>
+        <Style Selector="Border.LatencyPill.Fair TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TropaAmberBrush}" />
+        </Style>
+        <Style Selector="Border.LatencyPill.Poor">
+            <Setter Property="Background" Value="{DynamicResource TropaDangerSoftBrush}" />
+        </Style>
+        <Style Selector="Border.LatencyPill.Poor TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TropaDangerBrush}" />
+        </Style>
+    </UserControl.Styles>
     <Grid>
         <DockPanel>
             <Border
@@ -383,12 +417,16 @@
                         Tag="DelayVal">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <TextBlock
+                                <Border
                                     Margin="{StaticResource MarginLr8}"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding Delay, Converter={StaticResource DelayColorConverter}}"
-                                    Text="{Binding Path=DelayVal, Mode=OneWay}" />
+                                    Classes="LatencyPill"
+                                    Classes.Fair="{Binding Delay, Converter={StaticResource LatencyTierConverter}, ConverterParameter=Fair}"
+                                    Classes.Good="{Binding Delay, Converter={StaticResource LatencyTierConverter}, ConverterParameter=Good}"
+                                    Classes.Poor="{Binding Delay, Converter={StaticResource LatencyTierConverter}, ConverterParameter=Poor}">
+                                    <TextBlock Text="{Binding Path=DelayVal, Mode=OneWay, Converter={StaticResource LatencyTextConverter}}" />
+                                </Border>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
