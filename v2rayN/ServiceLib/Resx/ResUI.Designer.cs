@@ -6533,5 +6533,113 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("ConnFaultLogs", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Connecting… 的本地化字符串。
+        /// </summary>
+        public static string DashConnecting {
+            get {
+                return ResourceManager.GetString("DashConnecting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} ms 的本地化字符串。
+        /// </summary>
+        public static string LatencyMs {
+            get {
+                return ResourceManager.GetString("LatencyMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 No response 的本地化字符串。
+        /// </summary>
+        public static string LatencyTimeout {
+            get {
+                return ResourceManager.GetString("LatencyTimeout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Not tested 的本地化字符串。
+        /// </summary>
+        public static string LatencyUntested {
+            get {
+                return ResourceManager.GetString("LatencyUntested", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Servers added: {0} 的本地化字符串。
+        /// </summary>
+        public static string ImportAddedServers {
+            get {
+                return ResourceManager.GetString("ImportAddedServers", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 No servers or subscriptions found to import 的本地化字符串。
+        /// </summary>
+        public static string ImportNothingFound {
+            get {
+                return ResourceManager.GetString("ImportNothingFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Clipboard is empty 的本地化字符串。
+        /// </summary>
+        public static string ImportClipboardEmpty {
+            get {
+                return ResourceManager.GetString("ImportClipboardEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Drop to add a server 的本地化字符串。
+        /// </summary>
+        public static string DropOverlayHint {
+            get {
+                return ResourceManager.GetString("DropOverlayHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Share links, subscription URLs, config files or QR code images 的本地化字符串。
+        /// </summary>
+        public static string DropOverlaySubHint {
+            get {
+                return ResourceManager.GetString("DropOverlaySubHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Subscriptions updated 的本地化字符串。
+        /// </summary>
+        public static string SubUpdatedToast {
+            get {
+                return ResourceManager.GetString("SubUpdatedToast", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Subscriptions could not be updated, see the log for details 的本地化字符串。
+        /// </summary>
+        public static string SubUpdateFailedToast {
+            get {
+                return ResourceManager.GetString("SubUpdateFailedToast", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Copied to clipboard 的本地化字符串。
+        /// </summary>
+        public static string CopiedToClipboard {
+            get {
+                return ResourceManager.GetString("CopiedToClipboard", resourceCulture);
+            }
+        }
     }
 }

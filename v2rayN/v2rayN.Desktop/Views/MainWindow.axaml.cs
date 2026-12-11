@@ -1,4 +1,5 @@
 using Avalonia.Controls.Notifications;
+using Avalonia.Platform.Storage;
 using DialogHostAvalonia;
 using v2rayN.Desktop.Base;
 using v2rayN.Desktop.Common;
@@ -33,6 +34,7 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
     private MsgView? _msgView;
     private SettingsHubView? _settingsHubView;
     private NavSection _currentSection = NavSection.Dashboard;
+    private DispatcherTimer? _dropHideTimer;
 
     public MainWindow()
     {
@@ -55,6 +57,8 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         navSettings.Click += (_, _) => NavigateTo(NavSection.Settings);
 
         txtBrandVersion.Text = $"v{Utils.GetVersionInfo()}";
+
+        InitDragDropImport();
 
         this.WhenActivated(disposables =>
         {
@@ -241,9 +245,16 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
             DispatcherPriority.Default);
     }
 
-    private async Task DelegateSnackMsg(string content)
+    private async Task DelegateSnackMsg(SnackMessage msg)
     {
-        _manager?.Show(new Avalonia.Controls.Notifications.Notification(null, content, NotificationType.Information));
+        var (type, seconds) = msg.Severity switch
+        {
+            ENoticeSeverity.Success => (NotificationType.Success, 4),
+            ENoticeSeverity.Warning => (NotificationType.Warning, 7),
+            ENoticeSeverity.Error => (NotificationType.Error, 10),
+            _ => (NotificationType.Information, 5),
+        };
+        _manager?.Show(new Avalonia.Controls.Notifications.Notification(null, msg.Content, type, TimeSpan.FromSeconds(seconds)));
         await Task.CompletedTask;
     }
 
@@ -392,6 +403,97 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
     }
 
     #endregion Event
+
+    #region Drag-and-drop import
+
+    private void InitDragDropImport()
+    {
+        DragDrop.SetAllowDrop(this, true);
+        AddHandler(DragDrop.DragEnterEvent, OnImportDragOver);
+        AddHandler(DragDrop.DragOverEvent, OnImportDragOver);
+        AddHandler(DragDrop.DragLeaveEvent, OnImportDragLeave);
+        AddHandler(DragDrop.DropEvent, OnImportDrop);
+    }
+
+    private static bool IsImportableDrag(DragEventArgs e)
+    {
+        return e.DataTransfer.Contains(DataFormat.File) || e.DataTransfer.Contains(DataFormat.Text);
+    }
+
+    private void OnImportDragOver(object? sender, DragEventArgs e)
+    {
+        if (!IsImportableDrag(e))
+        {
+            e.DragEffects = DragDropEffects.None;
+            return;
+        }
+        e.DragEffects = DragDropEffects.Copy;
+        SetDropOverlayVisible(true);
+    }
+
+    private void OnImportDragLeave(object? sender, DragEventArgs e)
+    {
+        // DragLeave also fires when the pointer moves between child elements (followed at once by
+        // DragEnter), so hiding is deferred slightly to avoid flicker.
+        if (_dropHideTimer == null)
+        {
+            _dropHideTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+            _dropHideTimer.Tick += (_, _) => SetDropOverlayVisible(false);
+        }
+        _dropHideTimer.Stop();
+        _dropHideTimer.Start();
+    }
+
+    private void SetDropOverlayVisible(bool visible)
+    {
+        _dropHideTimer?.Stop();
+        if (dropOverlay.IsVisible != visible)
+        {
+            dropOverlay.IsVisible = visible;
+        }
+    }
+
+    private async void OnImportDrop(object? sender, DragEventArgs e)
+    {
+        SetDropOverlayVisible(false);
+        if (ViewModel == null || !IsImportableDrag(e))
+        {
+            return;
+        }
+
+        try
+        {
+            // Read everything synchronously: the drag data is not guaranteed to outlive the event.
+            var hasFiles = e.DataTransfer.Contains(DataFormat.File);
+            var paths = hasFiles
+                ? (e.DataTransfer.TryGetFiles() ?? [])
+                    .Select(item => item.TryGetLocalPath())
+                    .Where(path => path.IsNotEmpty() && MainWindowViewModel.IsSupportedDropFile(path))
+                    .Select(path => path!)
+                    .ToList()
+                : [];
+            var text = hasFiles ? null : e.DataTransfer.TryGetText();
+            e.Handled = true;
+
+            if (hasFiles && paths.Count == 0)
+            {
+                NoticeManager.Instance.EnqueueWarning(ResUI.ImportNothingFound);
+                return;
+            }
+            if (!hasFiles && text.IsNullOrEmpty())
+            {
+                return;
+            }
+
+            await ViewModel.ImportFromDropAsync(text, paths);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("MainWindow.OnImportDrop", ex);
+        }
+    }
+
+    #endregion Drag-and-drop import
 
     #region UI
 

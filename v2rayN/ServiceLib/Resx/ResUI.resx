@@ -2277,4 +2277,40 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="ConnFaultLogs" xml:space="preserve">
     <value>Log</value>
   </data>
+  <data name="DashConnecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="LatencyMs" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="LatencyTimeout" xml:space="preserve">
+    <value>No response</value>
+  </data>
+  <data name="LatencyUntested" xml:space="preserve">
+    <value>Not tested</value>
+  </data>
+  <data name="ImportAddedServers" xml:space="preserve">
+    <value>Servers added: {0}</value>
+  </data>
+  <data name="ImportNothingFound" xml:space="preserve">
+    <value>No servers or subscriptions found to import</value>
+  </data>
+  <data name="ImportClipboardEmpty" xml:space="preserve">
+    <value>Clipboard is empty</value>
+  </data>
+  <data name="DropOverlayHint" xml:space="preserve">
+    <value>Drop to add a server</value>
+  </data>
+  <data name="DropOverlaySubHint" xml:space="preserve">
+    <value>Share links, subscription URLs, config files or QR code images</value>
+  </data>
+  <data name="SubUpdatedToast" xml:space="preserve">
+    <value>Subscriptions updated</value>
+  </data>
+  <data name="SubUpdateFailedToast" xml:space="preserve">
+    <value>Subscriptions could not be updated, see the log for details</value>
+  </data>
+  <data name="CopiedToClipboard" xml:space="preserve">
+    <value>Copied to clipboard</value>
+  </data>
 </root>

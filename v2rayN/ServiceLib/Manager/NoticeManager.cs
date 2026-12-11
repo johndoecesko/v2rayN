@@ -5,13 +5,41 @@ public class NoticeManager
     private static readonly Lazy<NoticeManager> _instance = new(() => new());
     public static NoticeManager Instance => _instance.Value;
 
+    /// <summary>
+    /// Shows a toast. The severity is inferred for the generic success/failure messages
+    /// (<see cref="ResUI.OperationSuccess"/>, <see cref="ResUI.OperationFailed"/>); everything else is informational.
+    /// </summary>
     public void Enqueue(string? content)
+    {
+        Enqueue(content, InferSeverity(content));
+    }
+
+    public void Enqueue(string? content, ENoticeSeverity severity)
     {
         if (content.IsNullOrEmpty())
         {
             return;
         }
-        AppEvents.SendSnackMsgRequested.Publish(content);
+        AppEvents.SendSnackMsgRequested.Publish(new SnackMessage(content, severity));
+    }
+
+    public void EnqueueSuccess(string? content) => Enqueue(content, ENoticeSeverity.Success);
+
+    public void EnqueueWarning(string? content) => Enqueue(content, ENoticeSeverity.Warning);
+
+    public void EnqueueError(string? content) => Enqueue(content, ENoticeSeverity.Error);
+
+    private static ENoticeSeverity InferSeverity(string? content)
+    {
+        if (content == ResUI.OperationSuccess)
+        {
+            return ENoticeSeverity.Success;
+        }
+        if (content == ResUI.OperationFailed)
+        {
+            return ENoticeSeverity.Error;
+        }
+        return ENoticeSeverity.Info;
     }
 
     public void SendMessage(string? content)

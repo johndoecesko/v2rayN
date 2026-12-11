@@ -16,6 +16,9 @@ public partial class ProfilesViewModel : MyReactiveObject
     // (subscription id, update via proxy) -> handled by MainWindowViewModel.UpdateSubscriptionProcess
     public EventChannel<(string SubId, bool BlProxy)> SubUpdateRequested { get; } = new();
 
+    // (server index id, delay ms; -1 = timeout) after a delay test result was applied to the list.
+    public EventChannel<(string IndexId, int Delay)> DelayMeasured { get; } = new();
+
     #region private prop
 
     private string _serverFilter = string.Empty;
@@ -312,6 +315,10 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             item.Delay = result.Delay.ToInt();
             item.DelayVal = result.Delay ?? string.Empty;
+            if (item.Delay != 0)
+            {
+                DelayMeasured.Publish((item.IndexId, item.Delay));
+            }
         }
         if (result.Speed.IsNotEmpty())
         {
@@ -809,12 +816,13 @@ public partial class ProfilesViewModel : MyReactiveObject
             var result = await CoreConfigHandler.GenerateClientConfig(context, null);
             if (result.Success != true)
             {
-                NoticeManager.Instance.Enqueue(result.Msg);
+                NoticeManager.Instance.EnqueueError(result.Msg);
             }
             else
             {
                 await SetClipboardDataInteraction.HandleSafe((string)result.Data);
                 NoticeManager.Instance.SendMessage(ResUI.OperationSuccess);
+                NoticeManager.Instance.EnqueueSuccess(ResUI.CopiedToClipboard);
             }
         }
         else
@@ -875,6 +883,7 @@ public partial class ProfilesViewModel : MyReactiveObject
                 await SetClipboardDataInteraction.HandleSafe(sb.ToString());
             }
             NoticeManager.Instance.SendMessage(ResUI.BatchExportURLSuccessfully);
+            NoticeManager.Instance.EnqueueSuccess(ResUI.CopiedToClipboard);
         }
     }
 
@@ -897,6 +906,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             await SetClipboardDataInteraction.HandleSafe(result);
             NoticeManager.Instance.SendMessage(ResUI.BatchExportURLSuccessfully);
+            NoticeManager.Instance.EnqueueSuccess(ResUI.CopiedToClipboard);
         }
         else
         {

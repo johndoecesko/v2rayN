@@ -153,11 +153,22 @@ public partial class StatusBarViewModel : MyReactiveObject
     [Reactive]
     public partial string ConnectionStateDisplay { get; set; }
 
+    // True from the moment "connect" is requested until the toggle finishes (or times out).
+    [Reactive]
+    public partial bool IsConnecting { get; set; }
+
+    // Last measured delay of the active server, ms: 0 = not tested, -1 = timeout.
+    [Reactive]
+    public partial int ActiveServerDelay { get; set; }
+
     // "<server name> · <routing name>" for the top bar indicator.
     [Reactive]
     public partial string ConnectionSummaryDisplay { get; set; }
 
     private string _runningServerName = string.Empty;
+    private string _runningIndexId = string.Empty;
+
+    private static readonly TimeSpan ConnectingTimeout = TimeSpan.FromSeconds(15);
 
     // False until the server list has been read once, so startup does not flash "no server".
     private bool _blServersLoaded;
@@ -326,6 +337,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         sb.AppendLine($"{cmd} ALL_PROXY={Global.Socks5Protocol}{address}");
 
         await SetClipboardDataInteraction.HandleSafe(sb.ToString());
+        NoticeManager.Instance.EnqueueSuccess(ResUI.CopiedToClipboard);
     }
 
     private async Task AddServerViaClipboard()
@@ -356,14 +368,17 @@ public partial class StatusBarViewModel : MyReactiveObject
             RunningServerDisplay = running.GetSummary();
             RunningServerToolTipText = GetRunningServerToolTipText(RunningServerDisplay);
             _runningServerName = running.Remarks.IsNullOrEmpty() ? RunningServerDisplay : running.Remarks;
+            _runningIndexId = running.IndexId;
         }
         else
         {
             RunningServerDisplay = ResUI.CheckServerSettings;
             RunningServerToolTipText = GetRunningServerToolTipText(RunningServerDisplay);
             _runningServerName = string.Empty;
+            _runningIndexId = string.Empty;
         }
         await UpdateActiveSubscriptionInfo(running);
+        ActiveServerDelay = ProfileExManager.Instance.GetTestDelay(_runningIndexId);
         UpdateConnectionState();
         UpdateConnectionSummary();
     }
@@ -397,6 +412,10 @@ public partial class StatusBarViewModel : MyReactiveObject
         HasActiveServer = _runningServerName.IsNotEmpty();
         var connected = HasActiveServer && IsTrafficRouted;
         BlConnected = connected;
+        if (connected)
+        {
+            IsConnecting = false;
+        }
         ConnectionStateDisplay = connected ? ResUI.TbConnected : ResUI.TbDisconnected;
     }
 
@@ -450,10 +469,25 @@ public partial class StatusBarViewModel : MyReactiveObject
             // at the local port would cut the user off from the network.
             if (await ConfigTextHandler.GetDefaultServer() == null)
             {
-                NoticeManager.Instance.Enqueue(ResUI.TbNoServerSelectedTip);
+                NoticeManager.Instance.EnqueueWarning(ResUI.TbNoServerSelectedTip);
                 return;
             }
-            await SetListenerType(ESysProxyType.ForcedChange);
+
+            IsConnecting = true;
+            try
+            {
+                var connect = SetListenerType(ESysProxyType.ForcedChange);
+                // The UI must not stay in "connecting" forever if the proxy switch hangs.
+                await Task.WhenAny(connect, Task.Delay(ConnectingTimeout));
+                if (connect.IsCompleted)
+                {
+                    await connect;
+                }
+            }
+            finally
+            {
+                IsConnecting = false;
+            }
             // Verify that traffic really passes now; a failure surfaces as a connection fault.
             _ = TestServerAvailability();
             return;
@@ -497,10 +531,23 @@ public partial class StatusBarViewModel : MyReactiveObject
         {
             ProfileExManager.Instance.SetTestDelay(item.IndexId, result.Time);
         }
+        SetActiveServerDelay(item.IndexId, result.Time > 0 ? result.Time : -1);
 
         NoticeManager.Instance.SendMessageEx(msg);
         await TestServerAvailabilitySub(msg);
         return result;
+    }
+
+    /// <summary>
+    /// Updates the dashboard signal bars when a delay test finished for the running server.
+    /// </summary>
+    public void SetActiveServerDelay(string? indexId, int delay)
+    {
+        if (indexId.IsNullOrEmpty() || indexId != _runningIndexId)
+        {
+            return;
+        }
+        RxSchedulers.MainThreadScheduler.Schedule(() => { ActiveServerDelay = delay; });
     }
 
     private async Task TestServerAvailabilitySub(string msg)

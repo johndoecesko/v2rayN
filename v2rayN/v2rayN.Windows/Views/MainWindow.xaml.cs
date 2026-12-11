@@ -182,9 +182,9 @@ public partial class MainWindow
         });
     }
 
-    private async Task DelegateSnackMsg(string content)
+    private async Task DelegateSnackMsg(SnackMessage msg)
     {
-        MainSnackbar.MessageQueue?.Enqueue(content);
+        MainSnackbar.MessageQueue?.Enqueue(msg.Content);
         await Task.CompletedTask;
     }
 

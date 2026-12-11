@@ -182,6 +182,16 @@ public class ProfileExManager
         }
     }
 
+    /// <summary>Last measured delay in ms: 0 = not tested, -1 = timeout.</summary>
+    public int GetTestDelay(string? indexId)
+    {
+        if (indexId.IsNullOrEmpty())
+        {
+            return 0;
+        }
+        return _dicProfileEx.TryGetValue(indexId, out var profileEx) ? profileEx.Delay : 0;
+    }
+
     public int GetSort(string indexId)
     {
         return _dicProfileEx.TryGetValue(indexId, out var profileEx) ? profileEx.Sort : 0;

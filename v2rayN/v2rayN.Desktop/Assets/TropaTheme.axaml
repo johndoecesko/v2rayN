@@ -32,6 +32,8 @@
             <SolidColorBrush x:Key="TropaSuccessSoftBrush" Color="#1A16A34A" />
             <SolidColorBrush x:Key="TropaAmberSoftBrush" Color="#1AD97706" />
             <SolidColorBrush x:Key="TropaNeutralSoftBrush" Color="#145A6A85" />
+            <SolidColorBrush x:Key="TropaDangerSoftBrush" Color="#1ADC2626" />
+            <SolidColorBrush x:Key="TropaDropOverlayBg" Color="#E6F2F6FC" />
 
             <SolidColorBrush x:Key="TropaTitleTextBrush" Color="#0B1325" />
             <SolidColorBrush x:Key="TropaSubtleTextBrush" Color="#5A6A85" />
@@ -78,6 +80,8 @@
             <SolidColorBrush x:Key="TropaSuccessSoftBrush" Color="#1A16A34A" />
             <SolidColorBrush x:Key="TropaAmberSoftBrush" Color="#1AD97706" />
             <SolidColorBrush x:Key="TropaNeutralSoftBrush" Color="#145A6A85" />
+            <SolidColorBrush x:Key="TropaDangerSoftBrush" Color="#1ADC2626" />
+            <SolidColorBrush x:Key="TropaDropOverlayBg" Color="#E6F2F6FC" />
 
             <SolidColorBrush x:Key="TropaTitleTextBrush" Color="#0B1325" />
             <SolidColorBrush x:Key="TropaSubtleTextBrush" Color="#5A6A85" />
@@ -124,6 +128,8 @@
             <SolidColorBrush x:Key="TropaSuccessSoftBrush" Color="#2222C55E" />
             <SolidColorBrush x:Key="TropaAmberSoftBrush" Color="#22F59E0B" />
             <SolidColorBrush x:Key="TropaNeutralSoftBrush" Color="#208B9BB4" />
+            <SolidColorBrush x:Key="TropaDangerSoftBrush" Color="#22EF4444" />
+            <SolidColorBrush x:Key="TropaDropOverlayBg" Color="#E6080E1D" />
 
             <SolidColorBrush x:Key="TropaTitleTextBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="TropaSubtleTextBrush" Color="#93A4C3" />
