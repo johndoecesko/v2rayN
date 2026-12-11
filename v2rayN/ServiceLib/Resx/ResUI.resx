@@ -2163,4 +2163,37 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="DashUpdateSubs" xml:space="preserve">
     <value>Update subscriptions</value>
   </data>
+  <data name="SubUsageFormat" xml:space="preserve">
+    <value>Used {0}</value>
+  </data>
+  <data name="SubExpiresFormat" xml:space="preserve">
+    <value>until {0}</value>
+  </data>
+  <data name="SubExpired" xml:space="preserve">
+    <value>Subscription expired</value>
+  </data>
+  <data name="SubRemainingFormat" xml:space="preserve">
+    <value>{0} left</value>
+  </data>
+  <data name="SubDaysLeftFormat" xml:space="preserve">
+    <value>{0} d left</value>
+  </data>
+  <data name="SubUnlimited" xml:space="preserve">
+    <value>Unlimited</value>
+  </data>
+  <data name="SubTrafficUnits" xml:space="preserve">
+    <value>B|KB|MB|GB|TB|PB</value>
+  </data>
+  <data name="LvSubUsage" xml:space="preserve">
+    <value>Traffic / expiry</value>
+  </data>
+  <data name="menuSubSupport" xml:space="preserve">
+    <value>Provider support</value>
+  </data>
+  <data name="MsgSubscriptionRetryUserAgent" xml:space="preserve">
+    <value>No servers received, retrying with User-Agent {0}</value>
+  </data>
+  <data name="MsgSubscriptionUserAgentSucceeded" xml:space="preserve">
+    <value>Subscription received with User-Agent {0}</value>
+  </data>
 </root>

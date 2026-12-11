@@ -2163,4 +2163,37 @@
   <data name="DashUpdateSubs" xml:space="preserve">
     <value>Обновить подписки</value>
   </data>
+  <data name="SubUsageFormat" xml:space="preserve">
+    <value>Использовано {0}</value>
+  </data>
+  <data name="SubExpiresFormat" xml:space="preserve">
+    <value>до {0}</value>
+  </data>
+  <data name="SubExpired" xml:space="preserve">
+    <value>Подписка истекла</value>
+  </data>
+  <data name="SubRemainingFormat" xml:space="preserve">
+    <value>Осталось {0}</value>
+  </data>
+  <data name="SubDaysLeftFormat" xml:space="preserve">
+    <value>{0} дн.</value>
+  </data>
+  <data name="SubUnlimited" xml:space="preserve">
+    <value>Безлимит</value>
+  </data>
+  <data name="SubTrafficUnits" xml:space="preserve">
+    <value>Б|КБ|МБ|ГБ|ТБ|ПБ</value>
+  </data>
+  <data name="LvSubUsage" xml:space="preserve">
+    <value>Трафик / срок</value>
+  </data>
+  <data name="menuSubSupport" xml:space="preserve">
+    <value>Поддержка провайдера</value>
+  </data>
+  <data name="MsgSubscriptionRetryUserAgent" xml:space="preserve">
+    <value>Серверы не получены, повтор с User-Agent {0}</value>
+  </data>
+  <data name="MsgSubscriptionUserAgentSucceeded" xml:space="preserve">
+    <value>Подписка получена с User-Agent {0}</value>
+  </data>
 </root>

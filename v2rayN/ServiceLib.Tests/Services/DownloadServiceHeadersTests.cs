@@ -97,6 +97,29 @@ public class DownloadServiceHeadersTests
         await requests[1].ContainsKey("Accept").Should().BeFalse();
     }
 
+    [Test]
+    public async Task TryDownloadStringWithHeaders_ShouldReturnBodyAndResponseHeaders()
+    {
+        await CertPemManager.Instance.Init(new Config { GuiItem = new GUIItem() });
+        await using var server = new SubscriptionHttpServer(
+            extraHeaders: "Subscription-Userinfo: upload=1; download=2; total=3; expire=4\r\nProfile-Title: base64:VGVzdA==\r\n");
+        using var service = new DownloadService
+        {
+            Handler = HttpClientHelper.CreateSocketsHttpHandler(false, new()),
+            DisposeHandler = true,
+        };
+
+        var result = await service.TryDownloadStringWithHeaders(server.Url).WaitAsync(TimeSpan.FromSeconds(20));
+
+        await result.Content.Should().BeEqualTo(SubscriptionHttpServer.Body);
+        await result.ResponseReceived.Should().BeTrue();
+        await result.Headers["subscription-userinfo"].Should().BeEqualTo("upload=1; download=2; total=3; expire=4");
+
+        var metadata = SubscriptionMetadataParser.Parse(result.Headers);
+        await (metadata.TotalBytes == 3).Should().BeTrue();
+        await metadata.ProfileTitle.Should().BeEqualTo("Test");
+    }
+
     private sealed class SubscriptionHttpServer : IAsyncDisposable
     {
         public const string Body = "subscription-test-content";
@@ -104,13 +127,15 @@ public class DownloadServiceHeadersTests
         private readonly CancellationTokenSource _cancellation = new();
         private readonly Task _serverTask;
         private readonly bool _failFirstRequest;
+        private readonly string _extraHeaders;
 
         public string Url { get; }
         public ConcurrentQueue<Dictionary<string, string>> Requests { get; } = new();
 
-        public SubscriptionHttpServer(bool failFirstRequest = false)
+        public SubscriptionHttpServer(bool failFirstRequest = false, string? extraHeaders = null)
         {
             _failFirstRequest = failFirstRequest;
+            _extraHeaders = extraHeaders ?? string.Empty;
             _listener.Start();
             Url = $"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}/subscription";
             _serverTask = ServeAsync();
@@ -142,7 +167,7 @@ public class DownloadServiceHeadersTests
 
                 var status = _failFirstRequest && Requests.Count == 1 ? "503 Service Unavailable" : "200 OK";
                 var body = requestLine.StartsWith("HEAD ") ? "" : Body;
-                var response = $"HTTP/1.1 {status}\r\nContent-Length: {Body.Length}\r\nConnection: close\r\n\r\n{body}";
+                var response = $"HTTP/1.1 {status}\r\nContent-Length: {Body.Length}\r\nConnection: close\r\n{_extraHeaders}\r\n{body}";
                 await stream.WriteAsync(Encoding.ASCII.GetBytes(response), cancellationToken);
             }
         }

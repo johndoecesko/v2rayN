@@ -37,16 +37,61 @@ public class SubscriptionHandler(
                     continue;
                 }
 
-                using var processor = new SubscriptionHandlerProcessor(this, item);
                 await updateFunc?.Invoke(false, $"{hashCode}{ResUI.MsgStartGettingSubscriptions}");
 
-                // Get all subscription content (main subscription + additional subscriptions)
-                var result = await processor.DownloadAllSubscriptions();
+                // The user's User-Agent goes first; panels that filter clients by User-Agent may
+                // return nothing usable for it, so other common client UAs are tried once each.
+                var userAgents = GetUserAgentCandidates(item.UserAgent);
+                IReadOnlyDictionary<string, string>? metadataHeaders = null;
+                var imported = false;
+                for (var i = 0; i < userAgents.Count; i++)
+                {
+                    var userAgent = userAgents[i];
+                    var isLastAttempt = i == userAgents.Count - 1;
+                    if (i > 0)
+                    {
+                        await updateFunc?.Invoke(false, $"{hashCode}{string.Format(ResUI.MsgSubscriptionRetryUserAgent, userAgent)}");
+                    }
 
-                // Process download result
-                if (await ProcessDownloadResult(item.Id, result, hashCode))
+                    using var processor = new SubscriptionHandlerProcessor(this, item, userAgent);
+
+                    // Get all subscription content (main subscription + additional subscriptions)
+                    var result = await processor.DownloadAllSubscriptions();
+                    if (SubscriptionMetadataParser.Parse(processor.MainResponseHeaders).IsEmpty == false
+                        && (metadataHeaders is null || result.IsNotEmpty()))
+                    {
+                        metadataHeaders = processor.MainResponseHeaders;
+                    }
+
+                    // Retrying only helps when the server answered; skip it on network errors.
+                    var canRetry = !isLastAttempt && processor.MainResponseReceived;
+
+                    // Process download result
+                    if (await ProcessDownloadResult(item.Id, result, hashCode, reportFailure: !canRetry))
+                    {
+                        imported = true;
+                        if (i > 0)
+                        {
+                            Logging.SaveLog($"UpdateSubscription: {item.Remarks} succeeded with User-Agent \"{userAgent}\"");
+                            await updateFunc?.Invoke(false, $"{hashCode}{string.Format(ResUI.MsgSubscriptionUserAgentSucceeded, userAgent)}");
+                        }
+                        break;
+                    }
+
+                    if (!canRetry)
+                    {
+                        break;
+                    }
+                }
+
+                if (imported)
                 {
                     successCount++;
+                }
+
+                if (metadataHeaders is not null)
+                {
+                    await SaveMetadata(item.Id, metadataHeaders);
                 }
 
                 await updateFunc?.Invoke(false, "-------------------------------------------------------");
@@ -86,11 +131,98 @@ public class SubscriptionHandler(
         return true;
     }
 
-    private async Task<bool> ProcessDownloadResult(string id, string result, string hashCode)
+    /// <summary>
+    /// Alternative User-Agents tried, in order, when the configured one yields no servers.
+    /// </summary>
+    public static readonly IReadOnlyList<string> FallbackUserAgents =
+    [
+        "v2rayNG/1.9.0",
+        "sing-box/1.12.0",
+        "clash.meta",
+    ];
+
+    /// <summary>
+    /// The configured User-Agent (or the app default) first, then <see cref="FallbackUserAgents"/>
+    /// without duplicates.
+    /// </summary>
+    public static List<string> GetUserAgentCandidates(string? configuredUserAgent)
+    {
+        var first = configuredUserAgent.IsNullOrEmpty() ? Utils.GetVersion(false) : configuredUserAgent;
+        var list = new List<string> { first };
+        foreach (var userAgent in FallbackUserAgents)
+        {
+            if (!list.Contains(userAgent, StringComparer.OrdinalIgnoreCase))
+            {
+                list.Add(userAgent);
+            }
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// Stores provider metadata on the subscription. The user's own settings win: the provider's
+    /// update interval is adopted only when auto-update is off (0), and the title only when the
+    /// remarks are empty or just the URL.
+    /// </summary>
+    private static async Task SaveMetadata(string subId, IReadOnlyDictionary<string, string> headers)
+    {
+        try
+        {
+            var metadata = SubscriptionMetadataParser.Parse(headers);
+            if (metadata.IsEmpty)
+            {
+                return;
+            }
+
+            var item = await ConfigDbQuery.GetSubItem(subId);
+            if (item is null)
+            {
+                return;
+            }
+            ApplyMetadata(item, metadata, DateTimeOffset.Now.ToUnixTimeSeconds());
+            await SQLiteHelper.Instance.UpdateAsync(item);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("UpdateSubscription metadata", ex);
+        }
+    }
+
+    public static void ApplyMetadata(SubItem item, SubscriptionMetadata metadata, long now)
+    {
+        if (metadata.HasUserInfo)
+        {
+            item.UploadBytes = metadata.UploadBytes;
+            item.DownloadBytes = metadata.DownloadBytes;
+            item.TotalBytes = metadata.TotalBytes;
+            item.ExpireAt = metadata.ExpireAt;
+        }
+        item.ProfileTitle = metadata.ProfileTitle ?? item.ProfileTitle;
+        item.SupportUrl = metadata.SupportUrl;
+        item.WebPageUrl = metadata.WebPageUrl;
+        item.MetaUpdatedAt = now;
+
+        // AutoUpdateInterval is stored in minutes.
+        if (item.AutoUpdateInterval <= 0 && metadata.UpdateIntervalHours is > 0)
+        {
+            item.AutoUpdateInterval = metadata.UpdateIntervalHours.Value * 60;
+        }
+
+        if (metadata.ProfileTitle.IsNotEmpty()
+            && (item.Remarks.IsNullOrEmpty() || item.Remarks.Trim() == item.Url?.Trim()))
+        {
+            item.Remarks = metadata.ProfileTitle;
+        }
+    }
+
+    private async Task<bool> ProcessDownloadResult(string id, string result, string hashCode, bool reportFailure = true)
     {
         if (result.IsNullOrEmpty())
         {
-            await updateFunc?.Invoke(false, $"{hashCode}{ResUI.MsgSubscriptionDecodingFailed}");
+            if (reportFailure)
+            {
+                await updateFunc?.Invoke(false, $"{hashCode}{ResUI.MsgSubscriptionDecodingFailed}");
+            }
             return false;
         }
 
@@ -113,9 +245,12 @@ public class SubscriptionHandler(
         }
 
         // Update completion message
-        await updateFunc?.Invoke(false, ret > 0
-            ? $"{hashCode}{ResUI.MsgUpdateSubscriptionEnd}"
-            : $"{hashCode}{ResUI.MsgFailedImportSubscription}");
+        if (ret > 0 || reportFailure)
+        {
+            await updateFunc?.Invoke(false, ret > 0
+                ? $"{hashCode}{ResUI.MsgUpdateSubscriptionEnd}"
+                : $"{hashCode}{ResUI.MsgFailedImportSubscription}");
+        }
 
         return ret > 0;
     }
@@ -125,11 +260,20 @@ public class SubscriptionHandler(
         private readonly DownloadService[] _downloadServices;
         private readonly SubscriptionHandler _handler;
         private readonly SubItem _item;
+        private readonly string _userAgent;
 
-        public SubscriptionHandlerProcessor(SubscriptionHandler handler, SubItem item)
+        /// <summary>Response headers of the main subscription URL (empty when unavailable).</summary>
+        public IReadOnlyDictionary<string, string> MainResponseHeaders { get; private set; } =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>True when the main subscription server answered at all.</summary>
+        public bool MainResponseReceived { get; private set; }
+
+        public SubscriptionHandlerProcessor(SubscriptionHandler handler, SubItem item, string userAgent)
         {
             _handler = handler;
             _item = item;
+            _userAgent = userAgent;
             _downloadServices = CreateDownloadHandler();
         }
 
@@ -140,7 +284,7 @@ public class SubscriptionHandler(
                 throw new FormatException(ResUI.SubRequestHeadersInvalid);
             }
 
-            var userAgent = _item.UserAgent.IsNullOrEmpty() ? Utils.GetVersion(false) : _item.UserAgent;
+            var userAgent = _userAgent;
             //var proxyDownloadService = new DownloadService
             //{
             //    GetHandlerFunc = () =>
@@ -174,7 +318,7 @@ public class SubscriptionHandler(
             ];
         }
 
-        private async Task<string> DownloadSubscriptionContent(string url)
+        private async Task<DownloadStringResult> DownloadSubscriptionContent(string url)
         {
             //var result = await downloadServices[0].TryDownloadString(url);
 
@@ -183,16 +327,21 @@ public class SubscriptionHandler(
             //{
             //    result = await downloadServices[1].TryDownloadString(url);
             //}
+            DownloadStringResult? last = null;
             foreach (var downloadService in _downloadServices)
             {
-                var result = await downloadService.TryDownloadString(url);
-                if (!result.IsNullOrEmpty())
+                var result = await downloadService.TryDownloadStringWithHeaders(url);
+                if (!result.Content.IsNullOrEmpty())
                 {
                     return result;
                 }
+                if (last is null || result.ResponseReceived)
+                {
+                    last = result;
+                }
             }
 
-            return string.Empty;
+            return last ?? new DownloadStringResult(null, new Dictionary<string, string>(), null);
         }
 
         public async Task<string> DownloadAllSubscriptions()
@@ -235,7 +384,10 @@ public class SubscriptionHandler(
             }
 
             // Download and return result directly
-            return await DownloadSubscriptionContent(url);
+            var result = await DownloadSubscriptionContent(url);
+            MainResponseHeaders = result.Headers;
+            MainResponseReceived = result.ResponseReceived;
+            return result.Content ?? string.Empty;
         }
 
         private async Task<string> DownloadAdditionalSubscriptions(string mainResult)
@@ -258,7 +410,7 @@ public class SubscriptionHandler(
                     continue;
                 }
 
-                var additionalResult = await DownloadSubscriptionContent(url2);
+                var additionalResult = (await DownloadSubscriptionContent(url2)).Content;
 
                 if (additionalResult.IsNotEmpty())
                 {

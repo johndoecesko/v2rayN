@@ -6191,5 +6191,104 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("DashUpdateSubs", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   查找类似 Used {0} 的本地化字符串。
+        /// </summary>
+        public static string SubUsageFormat {
+            get {
+                return ResourceManager.GetString("SubUsageFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 until {0} 的本地化字符串。
+        /// </summary>
+        public static string SubExpiresFormat {
+            get {
+                return ResourceManager.GetString("SubExpiresFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Subscription expired 的本地化字符串。
+        /// </summary>
+        public static string SubExpired {
+            get {
+                return ResourceManager.GetString("SubExpired", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} left 的本地化字符串。
+        /// </summary>
+        public static string SubRemainingFormat {
+            get {
+                return ResourceManager.GetString("SubRemainingFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} d left 的本地化字符串。
+        /// </summary>
+        public static string SubDaysLeftFormat {
+            get {
+                return ResourceManager.GetString("SubDaysLeftFormat", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Unlimited 的本地化字符串。
+        /// </summary>
+        public static string SubUnlimited {
+            get {
+                return ResourceManager.GetString("SubUnlimited", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 B|KB|MB|GB|TB|PB 的本地化字符串。
+        /// </summary>
+        public static string SubTrafficUnits {
+            get {
+                return ResourceManager.GetString("SubTrafficUnits", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Traffic / expiry 的本地化字符串。
+        /// </summary>
+        public static string LvSubUsage {
+            get {
+                return ResourceManager.GetString("LvSubUsage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Provider support 的本地化字符串。
+        /// </summary>
+        public static string menuSubSupport {
+            get {
+                return ResourceManager.GetString("menuSubSupport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 No servers received, retrying with User-Agent {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgSubscriptionRetryUserAgent {
+            get {
+                return ResourceManager.GetString("MsgSubscriptionRetryUserAgent", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Subscription received with User-Agent {0} 的本地化字符串。
+        /// </summary>
+        public static string MsgSubscriptionUserAgentSucceeded {
+            get {
+                return ResourceManager.GetString("MsgSubscriptionUserAgentSucceeded", resourceCulture);
+            }
+        }
     }
 }
