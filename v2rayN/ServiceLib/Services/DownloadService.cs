@@ -251,26 +251,21 @@ public class DownloadService : IDisposable
     public async Task<string?> TryDownloadString(string url,
         CancellationToken cancellationToken = default)
     {
-        try
+        var result = await TryDownloadStringWithHeaders(url, cancellationToken);
+        return result.Content.IsNotEmpty() ? result.Content : null;
+    }
+
+    /// <summary>
+    ///     Tries to download string content and keeps the response headers of the direct
+    ///     HttpClient request (the DownloaderHelper fallback does not expose headers).
+    /// </summary>
+    public async Task<DownloadStringResult> TryDownloadStringWithHeaders(string url,
+        CancellationToken cancellationToken = default)
+    {
+        var result1 = await DownloadStringWithHeadersAsync(url, cancellationToken);
+        if (result1.Content.IsNotEmpty())
         {
-            var result1 = await DownloadStringAsync(url, cancellationToken);
-            if (result1.IsNotEmpty())
-            {
-                return result1;
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            Logging.SaveLog(_tag, ex);
-            Error?.Invoke(this, new ErrorEventArgs(ex));
-            if (ex.InnerException != null)
-            {
-                Error?.Invoke(this, new ErrorEventArgs(ex.InnerException));
-            }
+            return result1;
         }
 
         try
@@ -278,7 +273,7 @@ public class DownloadService : IDisposable
             var result2 = await DownloadStringViaDownloader(url, cancellationToken);
             if (result2.IsNotEmpty())
             {
-                return result2;
+                return result1 with { Content = result2 };
             }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -295,15 +290,17 @@ public class DownloadService : IDisposable
             }
         }
 
-        return null;
+        return result1 with { Content = null };
     }
 
     /// <summary>
-    ///     Downloads string content via HttpClient.
+    ///     Downloads string content via HttpClient, keeping the response headers and status code.
     /// </summary>
-    private async Task<string?> DownloadStringAsync(string url,
+    private async Task<DownloadStringResult> DownloadStringWithHeadersAsync(string url,
         CancellationToken cancellationToken = default)
     {
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        HttpStatusCode? statusCode = null;
         try
         {
             using var client = new HttpClient(GetHandler(), false);
@@ -320,7 +317,20 @@ public class DownloadService : IDisposable
             timeoutCts.CancelAfter(Global.ProxyFetch);
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
-            return await client.GetStringAsync(url, linkedCts.Token);
+            using var response = await client.GetAsync(url, HttpCompletionOption.ResponseContentRead, linkedCts.Token);
+            statusCode = response.StatusCode;
+            foreach (var header in response.Headers.NonValidated)
+            {
+                headers[header.Key] = header.Value.ToString();
+            }
+            foreach (var header in response.Content.Headers.NonValidated)
+            {
+                headers[header.Key] = header.Value.ToString();
+            }
+
+            response.EnsureSuccessStatusCode();
+            var content = await response.Content.ReadAsStringAsync(linkedCts.Token);
+            return new DownloadStringResult(content, headers, statusCode);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -336,7 +346,7 @@ public class DownloadService : IDisposable
             }
         }
 
-        return null;
+        return new DownloadStringResult(null, headers, statusCode);
     }
 
     /// <summary>
