@@ -172,6 +172,7 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         {
             _dashboardView = new DashboardView { ViewModel = ViewModel };
             _dashboardView.NavigateToServersRequested += () => NavigateTo(NavSection.Servers);
+            _dashboardView.NavigateToLogsRequested += () => NavigateTo(NavSection.Logs);
         }
         else
         {

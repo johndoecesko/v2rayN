@@ -2196,4 +2196,85 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgSubscriptionUserAgentSucceeded" xml:space="preserve">
     <value>Subscription received with User-Agent {0}</value>
   </data>
+  <data name="ConnFaultTimeoutTitle" xml:space="preserve">
+    <value>Server is not responding</value>
+  </data>
+  <data name="ConnFaultTimeoutHint" xml:space="preserve">
+    <value>Its IP may be blocked. Try another server or update the subscription.</value>
+  </data>
+  <data name="ConnFaultRefusedTitle" xml:space="preserve">
+    <value>Server refused the connection</value>
+  </data>
+  <data name="ConnFaultRefusedHint" xml:space="preserve">
+    <value>Nothing listens on that port: check the server port or choose another server.</value>
+  </data>
+  <data name="ConnFaultResetTitle" xml:space="preserve">
+    <value>Connection is being reset</value>
+  </data>
+  <data name="ConnFaultResetHint" xml:space="preserve">
+    <value>Looks like DPI filtering. Try a server with REALITY or another transport.</value>
+  </data>
+  <data name="ConnFaultDnsFailedTitle" xml:space="preserve">
+    <value>Server address not found</value>
+  </data>
+  <data name="ConnFaultDnsFailedHint" xml:space="preserve">
+    <value>The domain does not resolve: check the server address or change DNS in settings.</value>
+  </data>
+  <data name="ConnFaultTlsHandshakeTitle" xml:space="preserve">
+    <value>TLS handshake failed</value>
+  </data>
+  <data name="ConnFaultTlsHandshakeHint" xml:space="preserve">
+    <value>Check the server SNI, fingerprint and ALPN, or choose another server.</value>
+  </data>
+  <data name="ConnFaultRealityFailedTitle" xml:space="preserve">
+    <value>REALITY error</value>
+  </data>
+  <data name="ConnFaultRealityFailedHint" xml:space="preserve">
+    <value>Check publicKey, shortId and SNI, or the connection is being intercepted.</value>
+  </data>
+  <data name="ConnFaultCertificateInvalidTitle" xml:space="preserve">
+    <value>Untrusted server certificate</value>
+  </data>
+  <data name="ConnFaultCertificateInvalidHint" xml:space="preserve">
+    <value>The certificate is expired or issued for another name: check SNI or contact the provider.</value>
+  </data>
+  <data name="ConnFaultAuthFailedTitle" xml:space="preserve">
+    <value>Server rejected the credentials</value>
+  </data>
+  <data name="ConnFaultAuthFailedHint" xml:space="preserve">
+    <value>Check the UUID, password or encryption method; the subscription may be outdated.</value>
+  </data>
+  <data name="ConnFaultTransportNotFoundTitle" xml:space="preserve">
+    <value>Transport path not found</value>
+  </data>
+  <data name="ConnFaultTransportNotFoundHint" xml:space="preserve">
+    <value>The server answered 404: check path, host and serviceName for ws/xhttp/grpc.</value>
+  </data>
+  <data name="ConnFaultPortBusyTitle" xml:space="preserve">
+    <value>Local port is busy</value>
+  </data>
+  <data name="ConnFaultPortBusyHint" xml:space="preserve">
+    <value>Another program uses the proxy port: close it or change the local port in settings.</value>
+  </data>
+  <data name="ConnFaultConfigInvalidTitle" xml:space="preserve">
+    <value>Core failed to start</value>
+  </data>
+  <data name="ConnFaultConfigInvalidHint" xml:space="preserve">
+    <value>The configuration was rejected: see the log for details or re-import the server.</value>
+  </data>
+  <data name="ConnFaultNoTrafficTitle" xml:space="preserve">
+    <value>No traffic through the server</value>
+  </data>
+  <data name="ConnFaultNoTrafficHint" xml:space="preserve">
+    <value>The core is running but the test request failed. Try another server or update the subscription.</value>
+  </data>
+  <data name="ConnFaultRetry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="ConnFaultOtherServer" xml:space="preserve">
+    <value>Other server</value>
+  </data>
+  <data name="ConnFaultLogs" xml:space="preserve">
+    <value>Log</value>
+  </data>
 </root>

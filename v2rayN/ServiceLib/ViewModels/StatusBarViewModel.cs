@@ -454,6 +454,8 @@ public partial class StatusBarViewModel : MyReactiveObject
                 return;
             }
             await SetListenerType(ESysProxyType.ForcedChange);
+            // Verify that traffic really passes now; a failure surfaces as a connection fault.
+            _ = TestServerAvailability();
             return;
         }
 
@@ -484,6 +486,7 @@ public partial class StatusBarViewModel : MyReactiveObject
 
         var result = await Task.Run(ConnectionHandler.RunAvailabilityCheck);
         var msg = string.Format(ResUI.TestMeOutput, result.Time, result.Ip);
+        ConnectionFaultManager.Instance.ReportAvailability(result.Time > 0);
 
         var ip = result.GetValidIp();
         if (ip.IsNotEmpty())
