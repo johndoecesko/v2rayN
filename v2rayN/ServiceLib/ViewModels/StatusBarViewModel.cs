@@ -151,6 +151,8 @@ public partial class StatusBarViewModel : MyReactiveObject
     public partial string AetherStatusDisplay { get; set; }
 
     private bool _aetherBusy;
+    private string? _preAetherServerIndexId;
+    private bool _aetherAutoEnabledProxy;
 
     [Reactive]
     public partial bool BlIsNonWindows { get; set; }
@@ -773,9 +775,15 @@ public partial class StatusBarViewModel : MyReactiveObject
                     ? "Запуск Aether WARP…"
                     : "Скачивание Aether…";
 
+                var current = await ConfigTextHandler.GetDefaultServer();
+                _preAetherServerIndexId = current != null && current.Remarks != AetherManager.ProfileRemarks
+                    ? current.IndexId
+                    : null;
+
                 var (ok, msg) = await AetherManager.Instance.StartAsync(AetherUseHttp2);
                 if (!ok)
                 {
+                    _preAetherServerIndexId = null;
                     EnableAether = false;
                     AetherStatusDisplay = "Ошибка запуска Aether";
                     NoticeManager.Instance.EnqueueError(msg);
@@ -783,11 +791,13 @@ public partial class StatusBarViewModel : MyReactiveObject
                 }
 
                 await AetherManager.Instance.EnsureAndSelectProfileAsync();
-                ReloadRequested.Publish();
+                _aetherAutoEnabledProxy = false;
                 if (!IsTrafficRouted)
                 {
+                    _aetherAutoEnabledProxy = true;
                     await SetListenerType(ESysProxyType.ForcedChange);
                 }
+                ReloadRequested.Publish();
 
                 AetherStatusDisplay = string.IsNullOrEmpty(msg)
                     ? "Активен · WARP MASQUE (127.0.0.1:1819)"
@@ -797,6 +807,29 @@ public partial class StatusBarViewModel : MyReactiveObject
             else
             {
                 await AetherManager.Instance.StopAsync();
+                if (!string.IsNullOrEmpty(_preAetherServerIndexId)
+                    && await ConfigDbQuery.GetProfileItem(_preAetherServerIndexId) != null)
+                {
+                    await ConfigTextHandler.SetDefaultServerIndex(_preAetherServerIndexId);
+                    if (_aetherAutoEnabledProxy)
+                    {
+                        await SetListenerType(ESysProxyType.ForcedClear);
+                    }
+                    ReloadRequested.Publish();
+                }
+                else
+                {
+                    if (_config.SystemProxyItem.SysProxyType is ESysProxyType.ForcedChange or ESysProxyType.Pac)
+                    {
+                        await SetListenerType(ESysProxyType.ForcedClear);
+                    }
+                    if (EnableTun)
+                    {
+                        EnableTun = false;
+                    }
+                }
+                _preAetherServerIndexId = null;
+                _aetherAutoEnabledProxy = false;
                 AetherStatusDisplay = "Остановлен · резервный канал WARP MASQUE";
                 NoticeManager.Instance.EnqueueSuccess("Aether WARP остановлен");
             }

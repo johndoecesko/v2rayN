@@ -195,6 +195,22 @@ public sealed class KillSwitchManager
             }
         }
 
+        // Allow Tropa itself and AmazTool updater to download Aether, update subscriptions, and check IP.
+        if (!string.IsNullOrEmpty(Environment.ProcessPath) && File.Exists(Environment.ProcessPath))
+        {
+            paths.Add(Environment.ProcessPath);
+        }
+        var tropaExe = Path.Combine(Utils.GetBaseDirectory(), Utils.GetExeName("Tropa"));
+        if (File.Exists(tropaExe))
+        {
+            paths.Add(tropaExe);
+        }
+        var amazExe = Path.Combine(Utils.GetBaseDirectory(), Utils.GetExeName("AmazTool"));
+        if (File.Exists(amazExe))
+        {
+            paths.Add(amazExe);
+        }
+
         // Also allow optional external Aether core binary if present.
         var aetherRoot = Utils.GetBinPath("aether.exe");
         if (File.Exists(aetherRoot))

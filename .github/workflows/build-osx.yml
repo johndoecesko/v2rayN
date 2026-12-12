@@ -81,7 +81,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: release-dmg-${{ matrix.arch }}
-        path: v2rayN*.dmg
+        path: Tropa*.dmg
         if-no-files-found: error
 
   release-dmg:

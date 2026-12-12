@@ -217,6 +217,8 @@ public sealed class ZConnectButton : Button, ICustomHitTest
 
     private void OnStateChanged(ZConnectState state)
     {
+        _isSpringing = false;
+
         if (state == ZConnectState.Connecting)
         {
             _pendingState = null;
@@ -449,9 +451,8 @@ public sealed class ZConnectButton : Button, ICustomHitTest
 
         if (!moved)
         {
-            var target = _dragStartT <= 0.01 ? 1.0 : 0.0;
-            StartSpring(_dragStartT, target);
             ExecuteToggleCommand();
+            InvalidateVisual();
             return;
         }
 

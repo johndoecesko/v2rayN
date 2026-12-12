@@ -758,6 +758,7 @@ cp -a * %{buildroot}/opt/v2rayN/
 
 find %{buildroot}/opt/v2rayN -type d -exec chmod 0755 {} +
 find %{buildroot}/opt/v2rayN -type f -exec chmod 0644 {} +
+[ -f %{buildroot}/opt/v2rayN/Tropa ] && chmod 0755 %{buildroot}/opt/v2rayN/Tropa || :
 [ -f %{buildroot}/opt/v2rayN/v2rayN ] && chmod 0755 %{buildroot}/opt/v2rayN/v2rayN || :
 
 install -dm0755 %{buildroot}%{_bindir}
@@ -766,9 +767,10 @@ install -m0755 /dev/stdin %{buildroot}%{_bindir}/v2rayn << 'EOF'
 set -euo pipefail
 DIR="/opt/v2rayN"
 
+if [[ -x "$DIR/Tropa" ]]; then exec "$DIR/Tropa" "$@"; fi
 if [[ -x "$DIR/v2rayN" ]]; then exec "$DIR/v2rayN" "$@"; fi
 
-for dll in v2rayN.Desktop.dll v2rayN.dll; do
+for dll in Tropa.dll v2rayN.Desktop.dll v2rayN.dll; do
   if [[ -f "$DIR/$dll" ]]; then exec /usr/bin/dotnet "$DIR/$dll" "$@"; fi
 done
 
@@ -872,7 +874,7 @@ package_binary() {
 
 select_targets() {
   case "${ARCH_OVERRIDE:-}" in
-    all)                 printf '%s\n' x64 arm64 riscv64 ppc64le loong64 ;;
+    all)                 printf '%s\n' x64 arm64 ;;
     x64|amd64)           printf '%s\n' x64 ;;
     arm64|aarch64)       printf '%s\n' arm64 ;;
     riscv64)             printf '%s\n' riscv64 ;;
@@ -937,10 +939,12 @@ main() {
   prepare_workspace
   resolve_version
 
-  download_nuget_packages || die "Failed to download prebuilt NuGet packages."
-
   mapfile -t targets < <(select_targets)
   [[ "${ARCH_OVERRIDE:-}" == "all" ]] && BUILT_ALL=1 || BUILT_ALL=0
+
+  if printf '%s\n' "${targets[@]}" | grep -Eq '^(riscv64|ppc64le|loong64)$'; then
+    download_nuget_packages || die "Failed to download prebuilt NuGet packages."
+  fi
 
   for arch in "${targets[@]}"; do
     build_one_target "$arch"
